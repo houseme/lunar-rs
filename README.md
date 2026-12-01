@@ -64,7 +64,9 @@ avoid third-party runtime dependencies.
   constellation, JieQi, ShengXiao, GanZhi, NineStar, and full-string rendering
   on core calendar objects.
 - Optional `serde` support for owned core calendar data types behind the
-  `serde` feature.
+  `serde` feature. Types containing static strings, including event groups and
+  some culture day types, deserialize only from input borrowed for `'static`;
+  they cannot be deserialized from a temporary string or reader.
 - The default build keeps zero third-party runtime dependencies; optional
   features can opt into extra integration support.
 

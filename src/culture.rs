@@ -595,6 +595,7 @@ impl fmt::Display for SolarTermDay {
 }
 
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(bound(deserialize = "'de: 'static")))]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct PhenologyDay {
     phenology: Phenology,
@@ -626,6 +627,7 @@ impl fmt::Display for PhenologyDay {
 }
 
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(bound(deserialize = "'de: 'static")))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct PhaseDay {
     phase: Phase,
@@ -1847,6 +1849,7 @@ impl FetusEarthBranch {
 }
 
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(bound(deserialize = "'de: 'static")))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct FetusDay {
     cycle: SixtyCycleDay,
@@ -1896,6 +1899,7 @@ impl fmt::Display for FetusDay {
 }
 
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(bound(deserialize = "'de: 'static")))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct FetusMonth {
     month_index: usize,

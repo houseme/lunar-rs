@@ -312,11 +312,29 @@ impl From<Box<str>> for EventSourceId {
 
 const MAX_EVENT_TAGS: usize = 5;
 
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct EventTags {
     len: u8,
     items: [&'static str; MAX_EVENT_TAGS],
+}
+
+#[cfg(feature = "serde")]
+impl<'de: 'static> serde::Deserialize<'de> for EventTags {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        #[derive(serde::Deserialize)]
+        #[serde(bound(deserialize = "'de: 'static"))]
+        struct RawTags {
+            len: u8,
+            items: [&'static str; MAX_EVENT_TAGS],
+        }
+
+        let raw = RawTags::deserialize(deserializer)?;
+        if usize::from(raw.len) > MAX_EVENT_TAGS {
+            return Err(serde::de::Error::custom("event tag count exceeds capacity"));
+        }
+        Ok(Self { len: raw.len, items: raw.items })
+    }
 }
 
 impl EventTags {
@@ -385,6 +403,7 @@ impl Hash for TagsCache {
 }
 
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(bound(deserialize = "'de: 'static")))]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Event {
     kind: EventKind,
@@ -1761,6 +1780,7 @@ pub fn scan_events_in_range_filtered(start: Solar, end: Solar, query: &EventQuer
 }
 
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(bound(deserialize = "'de: 'static")))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EventDayGroup {
     solar: Solar,
@@ -1843,6 +1863,7 @@ pub fn scan_event_days_in_range_filtered(start: Solar, end: Solar, query: &Event
 }
 
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(bound(deserialize = "'de: 'static")))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EventWeekGroup {
     start: Solar,
