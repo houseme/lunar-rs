@@ -41,4 +41,4 @@ lto = true
 codegen-units = 1
 
 [dev-dependencies]
-serde_json = "1.0.154"
+serde_json = "1.0.157"
