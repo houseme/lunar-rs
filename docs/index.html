@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8f2">
+  <title>lunar-rs — Lunar calendar for Rust</title>
+  <meta name="description" content="Convert Gregorian and Chinese lunar dates, look up the 24 solar terms, and explore 30 calendar systems in pure Rust. Try the calendar and get started with lunar-rs.">
+  <link rel="icon" href="asset/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="asset/site.css">
+  <script defer src="asset/calendar-data.js"></script>
+  <script defer src="asset/site.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6H7m11 0v11"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20"/></symbol>
+    <symbol id="github" viewBox="0 0 16 16">
+      <path stroke="none" fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.23.41-2.81-.55-2.99-1.05-.1-.26-.53-1.05-.91-1.26-.31-.17-.75-.59-.01-.6.7-.01 1.2.65 1.37.92.8 1.35 2.08.97 2.59.74.08-.58.31-.97.57-1.19-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+    </symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6.5C9.5 4.8 6 4 2 5v14c3.5-1 7-.5 10 1.2 3-1.7 6.5-2.2 10-1.2V5c-4-1-7.5-.2-10 1.5v13.7Z"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M7 3v4m10-4v4M3 10h18M7.5 14h.2m4.2 0h.2m4.2 0h.2m-9 3.4h.2m4.2 0h.2"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21.5 14.5A9.8 9.8 0 0 1 9.5 2.6a9.6 9.6 0 1 0 12 11.9ZM17 2l.9 3.1L21 6l-3.1.9L17 10l-.9-3.1L13 6l3.1-.9Z"/></symbol>
+    <symbol id="taiji" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a5 5 0 0 1 0 10 5 5 0 0 0 0 10"/><path stroke-width="2.7" d="M12 7v.1m0 9.8v.1"/></symbol>
+    <symbol id="stars" viewBox="0 0 24 24"><path d="m12 1 2.8 8.2L23 12l-8.2 2.8L12 23l-2.8-8.2L1 12l8.2-2.8ZM4 4l2.5 2.5m11 11L20 20M4 20l2.5-2.5m11-11L20 4"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.3 2.3m11.4 11.4L20 20M4 20l2.3-2.3M17.7 6.3 20 4"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  </svg>
+
+  <a class="skip" href="#overview" data-zh="跳至主要内容">Skip to content</a>
+  <header>
+    <div class="wrap topbar">
+      <a class="brand" href="#overview"><img src="asset/mark.svg" alt="" width="38" height="38">lunar-rs</a>
+      <nav id="navigation" aria-label="Main" data-zh-label="主导航">
+        <a href="#overview" aria-current="location" data-zh="概览">Overview</a>
+        <a href="#playground" data-zh="在线体验">Playground</a>
+        <a href="#features" data-zh="功能特性">Features</a>
+        <a href="#quick-start" data-zh="快速开始">Quick start</a>
+      </nav>
+      <div class="tools">
+        <div class="languages">
+          <svg aria-hidden="true"><use href="#globe"/></svg>
+          <button lang="en" data-lang="en" aria-pressed="true">EN</button>
+          <span>/</span>
+          <button lang="zh-CN" data-lang="zh-CN" aria-pressed="false">中文</button>
+        </div>
+        <a class="repo" href="https://github.com/houseme/lunar-rs" aria-label="GitHub">
+          <svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span>
+          <svg aria-hidden="true"><use href="#out"/></svg>
+        </a>
+        <button id="menu" aria-label="Menu" data-zh-label="导航菜单" aria-expanded="false" aria-controls="navigation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="overview" class="hero" aria-labelledby="title">
+      <div class="landscape" aria-hidden="true">
+        <img src="asset/shanshui.webp" width="1536" height="1024" fetchpriority="high" alt="">
+        <img src="asset/dial.svg" width="1536" height="1024" alt="">
+      </div>
+      <div class="wrap">
+        <div class="eyebrow release"><span>v1.0.0-rc1</span><span data-zh="Rust 历法库">Rust calendar library</span></div>
+        <h1 id="title"><span data-zh="把中国农历">Lunar calendar</span><br><span data-zh="写进 ">for </span><em data-zh="Rust">Rust.</em></h1>
+        <p data-zh="用纯 Rust 实现公农历互转、二十四节气查询和 30 套历法换算。默认构建无需第三方依赖。">Convert Gregorian and Chinese lunar dates, calculate the 24 solar terms, and explore 30 calendar systems in pure Rust.</p>
+        <div class="actions">
+          <a class="button primary" href="#quick-start"><span data-zh="快速开始">Get started</span><svg aria-hidden="true"><use href="#right"/></svg></a>
+          <a class="button docs" href="https://github.com/houseme/lunar-rs/blob/main/README.md">
+            <svg aria-hidden="true"><use href="#book"/></svg><span data-zh="阅读文档">Documentation</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap playground" id="playground" aria-labelledby="playground-title">
+      <div class="playground-bar">
+        <h2 id="playground-title"><svg aria-hidden="true"><use href="#calendar"/></svg><span data-zh="历法体验">Calendar playground</span></h2>
+        <div class="date-controls">
+          <div class="stepper">
+            <button id="previous" aria-label="Previous day" data-zh-label="前一天"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+            <label class="date-label">
+              <span id="formatted-date" aria-hidden="true"></span>
+              <svg aria-hidden="true"><use href="#chevron"/></svg>
+              <input type="date" id="date" min="1900-01-01" max="2100-12-31" aria-label="Gregorian date, 1900 to 2100" data-zh-label="公历日期，1900 至 2100 年" required>
+            </label>
+            <button id="next" aria-label="Next day" data-zh-label="后一天"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+          </div>
+          <button id="today" data-zh="今天">Today</button>
+        </div>
+      </div>
+      <noscript>Enable JavaScript to try the calendar and switch languages.</noscript>
+      <dl class="results" aria-live="polite" aria-atomic="true">
+        <div>
+          <dt><svg aria-hidden="true"><use href="#moon"/></svg><span data-zh="农历日期">Lunar date</span></dt>
+          <dd id="lunar"></dd>
+        </div>
+        <div>
+          <dt><svg aria-hidden="true"><use href="#taiji"/></svg><span data-zh="干支纪年">GanZhi year</span></dt>
+          <dd id="ganzhi"></dd>
+        </div>
+        <div>
+          <dt><svg aria-hidden="true"><use href="#stars"/></svg><span data-zh="生肖">Chinese zodiac</span></dt>
+          <dd id="zodiac"></dd>
+        </div>
+        <div>
+          <dt><svg aria-hidden="true"><use href="#sun"/></svg><span data-zh="当前节气">Solar term</span></dt>
+          <dd id="term"></dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="wrap features" id="features" aria-labelledby="features-title">
+      <div class="eyebrow section-label" data-zh="功能特性">Features</div>
+      <h2 id="features-title" data-zh="一个日期，30 套历法">One date, thirty calendars.</h2>
+      <div class="feature-grid">
+        <article>
+          <svg aria-hidden="true"><use href="#moon"/></svg>
+          <h3 data-zh="公历与农历互转">Solar and lunar dates</h3>
+          <p data-zh="双向换算公历与农历，正确处理农历闰月、跨年和 1582 年历法改革时跳过的日期。">Convert dates in either direction, including leap months, year boundaries, and the skipped days of the 1582 Gregorian reform.</p>
+        </article>
+        <article>
+          <svg aria-hidden="true"><use href="#sun"/></svg>
+          <h3 data-zh="二十四节气">The 24 solar terms</h3>
+          <p data-zh="通过内置的寿星天文历算法，查询交节时刻，精确到秒。还可以查找上一个和下一个节气。">Find the previous or next solar term and its time down to the second, using the built-in ShouXing astronomical algorithms.</p>
+        </article>
+        <article>
+          <svg aria-hidden="true"><use href="#globe"/></svg>
+          <h3 data-zh="多历法换算">World calendars</h3>
+          <p data-zh="从同一个公历日期获取佛历、道历、回历、藏历、儒略历、日本年号等历法结果。">Start with a single Gregorian date and get its Buddhist, Taoist, Hijri, Tibetan, Julian, or Japanese era equivalent.</p>
+        </article>
+        <article>
+          <svg aria-hidden="true"><use href="#taiji"/></svg>
+          <h3 data-zh="传统黄历">Chinese almanac</h3>
+          <p data-zh="查询干支、生肖、九星和每日宜忌。输入具体时刻，即可排出八字四柱。">Look up the zodiac, stems and branches, Nine Stars, and daily activities. Add a time to calculate the Four Pillars of BaZi.</p>
+        </article>
+        <article>
+          <svg aria-hidden="true"><use href="#calendar"/></svg>
+          <h3 data-zh="节日与工作日">Events and workdays</h3>
+          <p data-zh="按日期区间筛选节日、节气和法定假日。支持自定义调休安排，并按工作日推算日期。">Filter festivals, solar terms, and public holidays by date range. Override holiday schedules and count forward by working days.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1 9.5 5.5v11L12 23l-9.5-5.5v-11Zm0 22V12L2.5 6.5M12 12l9.5-5.5M7.25 3.75l9.5 5.5"/></svg>
+          <h3 data-zh="默认零依赖">Zero default dependencies</h3>
+          <p data-zh="核心计算完全由 Rust 实现，无需第三方运行时依赖。可按需启用 i18n 英文输出和 serde 序列化。">The core has no third-party runtime dependencies. Enable i18n for English output or serde for serialization.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="start" id="quick-start" aria-labelledby="start-title">
+      <div class="wrap start-grid">
+        <div>
+          <div class="eyebrow section-label" data-zh="快速开始">Quick start</div>
+          <h2 id="start-title" data-zh="接入 lunar-rs">Get started</h2>
+          <p data-zh="在 Rust 项目中用 Cargo 从 Git 仓库添加依赖。">Add the library from Git with Cargo in your Rust project.</p>
+          <div class="install">
+            <code id="command">cargo add --git https://github.com/houseme/lunar-rs</code>
+            <button class="copy" aria-label="Copy command" data-zh-label="复制安装命令" data-copy="command"><svg aria-hidden="true"><use href="#copy"/></svg></button>
+          </div>
+          <p><span data-zh="将示例粘贴到 ">Paste an example into </span><code>src/main.rs</code><span data-zh="，运行 "> and run </span><code>cargo run</code><span data-zh=" 查看结果。"> to see the result.</span></p>
+          <a class="text-link docs" href="https://github.com/houseme/lunar-rs/blob/main/README.md"><span data-zh="查看完整文档">Read the documentation</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+        </div>
+        <div class="editor">
+          <div class="editor-bar">
+            <div class="examples" role="group" aria-label="Rust examples" data-zh-label="Rust 示例">
+              <button data-example="convert" aria-pressed="true" data-zh="日期转换">Conversion</button>
+              <button data-example="terms" aria-pressed="false" data-zh="节气">Solar terms</button>
+              <button data-example="events" aria-pressed="false" data-zh="事件">Events</button>
+            </div>
+            <button class="copy" aria-label="Copy code" data-zh-label="复制示例代码" data-copy="convert"><svg aria-hidden="true"><use href="#copy"/></svg></button>
+          </div>
+          <pre><code id="convert"><b>use</b> lunar_rs::Solar;
+
+<b>fn</b> <i>main</i>() {
+    <b>let</b> date = Solar::<i>from_ymd</i>(2020, 5, 24)
+        .<i>unwrap</i>();
+    <b>let</b> lunar = date.<i>lunar</i>();
+
+    <i>println!</i>(<span>"{lunar}"</span>);
+    <i>println!</i>(<span>"{}"</span>, lunar.<i>year_in_gan_zhi</i>());
+}</code><code hidden id="terms"><b>use</b> lunar_rs::Solar;
+
+<b>fn</b> <i>main</i>() {
+    <b>let</b> date = Solar::<i>from_ymd</i>(2012, 9, 1)
+        .<i>unwrap</i>();
+    <b>let</b> lunar = date.<i>lunar</i>();
+    <b>let</b> term = lunar.<i>jie_qi_table</i>()[<span>"白露"</span>];
+
+    <i>println!</i>(<span>"{}"</span>, term.<i>to_ymd_hms</i>());
+}</code><code hidden id="events"><b>use</b> lunar_rs::Solar;
+
+<b>fn</b> <i>main</i>() {
+    <b>let</b> date = Solar::<i>from_ymd</i>(2024, 9, 17)
+        .<i>unwrap</i>();
+
+    <b>for</b> event <b>in</b> date.<i>events</i>() {
+        <b>let</b> kind = event.<i>kind</i>();
+        <b>let</b> name = event.<i>name</i>();
+        <i>println!</i>(<span>"{kind:?} {name}"</span>);
+    }
+}</code></pre>
+          <div class="output"><span data-zh="输出">Output</span><samp id="result" aria-live="polite">二〇二〇年闰四月初二
+庚子</samp></div>
+        </div>
+        <div role="status" id="notice"></div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="#overview"><img src="asset/mark.svg" alt="" width="30" height="30">lunar-rs</a>
+      <div class="license">
+        <a href="https://github.com/houseme/lunar-rs/blob/main/LICENSE-MIT">MIT</a>
+        <span data-zh="或">or</span>
+        <a href="https://github.com/houseme/lunar-rs/blob/main/LICENSE-APACHE">Apache-2.0</a>
+      </div>
+      <a class="text-link" href="#overview"><span data-zh="返回顶部">Back to top</span><svg aria-hidden="true"><use href="#right"/></svg></a>
+    </div>
+  </footer>
+</body>
+</html>

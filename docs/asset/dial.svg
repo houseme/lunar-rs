@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024">
+  <defs>
+    <linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="62" y2="630">
+      <stop stop-color="white" offset=".63"/>
+      <stop stop-color="white" stop-opacity="0" offset="1"/>
+    </linearGradient>
+    <mask id="sky">
+      <rect width="1536" height="1024" fill="url(#fade)"/>
+      <path d="M490 330l175 66v64l-147-48Z" fill="black"/>
+    </mask>
+    <g id="quarter" stroke="#967446" stroke-width="1.5">
+      <path d="M0 -330v-21M-4 -359h8M0 -355v-8"/>
+      <path id="hour" d="M0 -330v-13" transform="rotate(15)"/>
+      <use href="#hour" transform="rotate(15)"/>
+      <use href="#hour" transform="rotate(30)"/>
+      <use href="#hour" transform="rotate(45)"/>
+      <use href="#hour" transform="rotate(60)"/>
+    </g>
+    <g id="phase" stroke="#8b593a" stroke-width="1.3">
+      <circle r="10" fill="#fff"/>
+      <path d="M0-10a10 10 0 0 0 0 20Z" fill="#a96043"/>
+    </g>
+  </defs>
+  <g mask="url(#sky)">
+    <g transform="translate(895 412)" fill="none">
+      <g stroke="#957249">
+        <circle r="273" stroke-opacity=".6"/>
+        <circle r="314" stroke-opacity=".72" stroke-width="1.3"/>
+        <circle r="321" stroke-opacity=".54" stroke-width="1"/>
+        <circle r="333" stroke-dasharray="1 3" pathLength="576" stroke-width="9" stroke-opacity=".82"/>
+        <circle r="382" stroke-opacity=".46" stroke-dasharray="3 6" stroke-width="1.2"/>
+        <use href="#quarter"/>
+        <use href="#quarter" transform="rotate(90)"/>
+        <use href="#quarter" transform="rotate(180)"/>
+        <use href="#quarter" transform="rotate(270)"/>
+      </g>
+      <circle cy="-314" r="11" fill="#c6412a"/>
+      <circle cy="-314" r="16" stroke="#c6412a" stroke-width="1.4"/>
+      <use href="#phase" transform="rotate(-45) translate(0 -314) rotate(45)"/>
+      <use href="#phase" transform="rotate(45) translate(0 -314) rotate(135)"/>
+      <g fill="#b05735">
+        <circle cx="-331" cy="-191" r="4"/>
+        <circle cx="331" cy="-191" r="4"/>
+        <circle cx="-136.5" cy="-236.4" r="4"/>
+        <circle cx="136.5" cy="-236.4" r="4"/>
+      </g>
+    </g>
+  </g>
+</svg>

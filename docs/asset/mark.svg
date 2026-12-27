@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="#cc3927">
+  <clipPath id="moon"><circle cx="24" cy="24" r="23"/></clipPath>
+  <g clip-path="url(#moon)">
+    <path d="M0 0h48v24c-9 3-14 2-21-1C15 17 11 29 0 24Z"/>
+    <path d="M-1 26c12 4 16-9 29-1 6 4 14 4 21 1v5c-14 4-18-8-33-3-8 3-12 2-17 1Z"/>
+    <path d="M0 30c12 5 19-6 30-1 7 3 12 6 18 4v6H0Z"/>
+    <path d="M0 35h48v13H0Z"/>
+  </g>
+</svg>
