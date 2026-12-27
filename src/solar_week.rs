@@ -68,7 +68,7 @@ impl SolarWeek {
         (self.index() - 1) as usize
     }
 
-    pub fn get_solar_month(&self) -> crate::SolarMonth {
+    pub const fn get_solar_month(&self) -> crate::SolarMonth {
         crate::SolarMonth::from_ym(self.year, self.month)
     }
 

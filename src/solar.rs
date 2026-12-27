@@ -230,7 +230,7 @@ impl Solar {
     }
 
     #[inline]
-    pub fn get_solar_month(&self) -> crate::SolarMonth {
+    pub const fn get_solar_month(&self) -> crate::SolarMonth {
         crate::SolarMonth::from_ym(self.year, self.month)
     }
 
@@ -302,7 +302,7 @@ impl Solar {
     }
 
     #[inline]
-    pub fn get_solar_time(&self) -> Self {
+    pub const fn get_solar_time(&self) -> Self {
         *self
     }
 
@@ -310,7 +310,7 @@ impl Solar {
         Self::from_ymd(self.year, self.month, self.day).unwrap_or(*self)
     }
 
-    pub fn get_solar_week(&self, start: i32) -> crate::SolarWeek {
+    pub const fn get_solar_week(&self, start: i32) -> crate::SolarWeek {
         crate::SolarWeek::from_ymd(self.year, self.month, self.day, start)
     }
 
@@ -385,11 +385,11 @@ impl Solar {
     }
 
     /// 转民国历。
-    pub fn minguo(&self) -> Minguo {
+    pub const fn minguo(&self) -> Minguo {
         Minguo::from_solar(*self)
     }
 
-    pub fn minguo_year(&self) -> crate::MinguoYear {
+    pub const fn minguo_year(&self) -> crate::MinguoYear {
         self.minguo().minguo_year()
     }
 
@@ -398,11 +398,11 @@ impl Solar {
     }
 
     /// 转泰阳历（泰佛历公历纪年）。
-    pub fn thai_solar(&self) -> ThaiSolar {
+    pub const fn thai_solar(&self) -> ThaiSolar {
         ThaiSolar::from_solar(*self)
     }
 
-    pub fn thai_solar_year(&self) -> crate::ThaiSolarYear {
+    pub const fn thai_solar_year(&self) -> crate::ThaiSolarYear {
         self.thai_solar().thai_solar_year()
     }
 
@@ -476,7 +476,7 @@ impl Solar {
     }
 
     /// 转拜占庭纪年。
-    pub fn byzantine(&self) -> Result<Byzantine, LunarError> {
+    pub const fn byzantine(&self) -> Result<Byzantine, LunarError> {
         Ok(Byzantine::from_solar(*self))
     }
 
@@ -780,10 +780,10 @@ impl Solar {
         if let Some(festival) = solar_util::week_festival(self.month, weeks, week) {
             l.push(festival);
         }
-        if self.day + 7 > solar_util::days_of_month(self.year, self.month) {
-            if let Some(festival) = solar_util::week_festival(self.month, 0, week) {
-                l.push(festival);
-            }
+        if self.day + 7 > solar_util::days_of_month(self.year, self.month)
+            && let Some(festival) = solar_util::week_festival(self.month, 0, week)
+        {
+            l.push(festival);
         }
         l
     }
@@ -811,8 +811,8 @@ impl Solar {
         let start_index = term_index.checked_sub(1)? * 3;
         let data = HIDE_HEAVEN_STEM_DAY_DATA.get(start_index..start_index + 6)?;
         let term_solar = term.solar();
-        let term_day = Solar::from_ymd(term_solar.year(), term_solar.month(), term_solar.day()).ok()?;
-        let current_day = Solar::from_ymd(self.year, self.month, self.day).ok()?;
+        let term_day = Self::from_ymd(term_solar.year(), term_solar.month(), term_solar.day()).ok()?;
+        let current_day = Self::from_ymd(self.year, self.month, self.day).ok()?;
         let mut day_index = current_day.subtract(&term_day) as usize;
         let mut days = 0_usize;
         let mut heaven_stem_index = 0_usize;
@@ -909,11 +909,11 @@ impl Solar {
         find_events_for_day(*self, query)
     }
 
-    pub fn events_until(&self, end: Solar) -> Vec<Event> {
+    pub fn events_until(&self, end: Self) -> Vec<Event> {
         scan_events_in_range(*self, end)
     }
 
-    pub fn find_events_until(&self, end: Solar, query: &EventQuery<'_>) -> Vec<Event> {
+    pub fn find_events_until(&self, end: Self, query: &EventQuery<'_>) -> Vec<Event> {
         scan_events_in_range_filtered(*self, end, query)
     }
 

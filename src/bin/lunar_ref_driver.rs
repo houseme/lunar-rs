@@ -33,8 +33,7 @@ fn run() -> Result<(), String> {
         .map_err(|err| format!("invalid solar input: {err}"))?;
 
     let snapshot = solar_snapshot(solar);
-    write_snapshot(&snapshot, &mut std::io::stdout())
-        .map_err(|err| format!("failed to write snapshot: {err}"))?;
+    write_snapshot(&snapshot, &mut std::io::stdout()).map_err(|err| format!("failed to write snapshot: {err}"))?;
 
     Ok(())
 }

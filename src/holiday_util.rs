@@ -10,16 +10,25 @@ include!("holiday_data.rs");
 
 const SIZE: usize = 18;
 
-// 运行期可覆盖（Fix）。
-static NAMES_IN_USE: LazyLock<RwLock<Vec<String>>> =
-    LazyLock::new(|| RwLock::new(NAMES.iter().map(|name| (*name).to_string()).collect()));
-static DATA_IN_USE: LazyLock<RwLock<String>> = LazyLock::new(|| RwLock::new(RAW_DATA.to_string()));
+// 原始记录中的名称索引必须和同一次更新的名称表一起读取。
+struct HolidayData {
+    names: Vec<String>,
+    raw: String,
+}
+
+impl HolidayData {
+    fn built_in() -> Self {
+        Self { names: NAMES.iter().map(|name| (*name).to_string()).collect(), raw: RAW_DATA.to_string() }
+    }
+}
+
+static HOLIDAYS: LazyLock<RwLock<HolidayData>> = LazyLock::new(|| RwLock::new(HolidayData::built_in()));
 
 fn validate_holiday_data(data: &str, names_len: usize) -> Result<(), LunarError> {
     if names_len > 10 {
         return Err(LunarError::Parse("holiday names exceed one-digit encoding capacity".to_string()));
     }
-    if data.len() % SIZE != 0 {
+    if !data.len().is_multiple_of(SIZE) {
         return Err(LunarError::Parse(format!("holiday raw data length {} is not a multiple of {SIZE}", data.len())));
     }
     for (chunk_index, chunk) in data.as_bytes().chunks(SIZE).enumerate() {
@@ -46,18 +55,17 @@ fn validate_holiday_data(data: &str, names_len: usize) -> Result<(), LunarError>
 
 /// 当前节假日名称表快照。
 pub fn holiday_names() -> Vec<String> {
-    NAMES_IN_USE.read().unwrap().clone()
+    HOLIDAYS.read().unwrap().names.clone()
 }
 
 /// 当前节假日原始数据快照。
 pub fn holiday_data() -> String {
-    DATA_IN_USE.read().unwrap().clone()
+    HOLIDAYS.read().unwrap().raw.clone()
 }
 
 /// 重置为内置节假日数据。
 pub fn reset_holidays() {
-    *NAMES_IN_USE.write().unwrap() = NAMES.iter().map(|name| (*name).to_string()).collect();
-    *DATA_IN_USE.write().unwrap() = RAW_DATA.to_string();
+    *HOLIDAYS.write().unwrap() = HolidayData::built_in();
     crate::event::clear_event_index_cache();
 }
 
@@ -65,8 +73,7 @@ pub fn reset_holidays() {
 pub fn set_holidays(names: Vec<String>, raw_data: impl Into<String>) -> Result<(), LunarError> {
     let raw_data = raw_data.into();
     validate_holiday_data(&raw_data, names.len())?;
-    *NAMES_IN_USE.write().unwrap() = names;
-    *DATA_IN_USE.write().unwrap() = raw_data;
+    *HOLIDAYS.write().unwrap() = HolidayData { names, raw: raw_data };
     crate::event::clear_event_index_cache();
     Ok(())
 }
@@ -79,9 +86,11 @@ pub fn replace_holidays(names: Vec<String>, raw_data: impl Into<String>) -> Resu
 /// 仅替换原始节假日数据，保留当前名称表。
 pub fn set_holiday_data(raw_data: impl Into<String>) -> Result<(), LunarError> {
     let raw_data = raw_data.into();
-    let names_len = NAMES_IN_USE.read().unwrap().len();
-    validate_holiday_data(&raw_data, names_len)?;
-    *DATA_IN_USE.write().unwrap() = raw_data;
+    {
+        let mut holidays = HOLIDAYS.write().unwrap();
+        validate_holiday_data(&raw_data, holidays.names.len())?;
+        holidays.raw = raw_data;
+    }
     crate::event::clear_event_index_cache();
     Ok(())
 }
@@ -101,20 +110,11 @@ pub fn load_holiday_data(raw_data: impl Into<String>) -> Result<(), LunarError> 
     set_holiday_data(raw_data)
 }
 
-fn build_holiday_forward(s: &str, names: &[String]) -> Holiday {
+fn build_holiday(s: &str, names: &[String]) -> Holiday {
     let day = &s[0..8];
     let name = &names[(s.as_bytes()[8] - b'0') as usize];
     let work = s.as_bytes()[9] == b'0';
     let target = &s[10..SIZE];
-    Holiday::new(day, name, work, target)
-}
-
-fn build_holiday_backward(s: &str, names: &[String]) -> Holiday {
-    let length = s.len();
-    let day = &s[length - 18..length - 10];
-    let name = &names[(s.as_bytes()[length - 10] - b'0') as usize];
-    let work = s.as_bytes()[length - 9] == b'0';
-    let target = &s[length - 8..];
     Holiday::new(day, name, work, target)
 }
 
@@ -148,10 +148,9 @@ fn find_backward(key: &str, data: &str) -> Option<usize> {
 /// 按阳历日期（YYYY-MM-DD 或 YYYYMMDD）查找首个节假日。
 pub fn get_holiday(ymd: &str) -> Option<Holiday> {
     let key = compact_key(ymd);
-    let data = DATA_IN_USE.read().unwrap();
-    let pos = find_forward(key.as_ref(), data.as_str())?;
-    let names = NAMES_IN_USE.read().unwrap();
-    Some(build_holiday_forward(&data[pos..pos + SIZE], &names))
+    let holidays = HOLIDAYS.read().unwrap();
+    let pos = find_forward(&key, &holidays.raw)?;
+    Some(build_holiday(&holidays.raw[pos..pos + SIZE], &holidays.names))
 }
 
 /// 按年月日查找首个节假日。
@@ -181,41 +180,39 @@ pub fn get_holidays(ymd: &str) -> Vec<Holiday> {
 
 fn collect_forward(key: &str) -> Vec<Holiday> {
     let key = compact_key(key);
-    let data = DATA_IN_USE.read().unwrap();
-    let names = NAMES_IN_USE.read().unwrap();
-    let mut out = Vec::new();
-    if let Some(mut pos) = find_forward(key.as_ref(), data.as_str()) {
-        loop {
-            if pos + SIZE > data.len() || !data[pos..pos + SIZE].starts_with(key.as_ref()) {
-                break;
-            }
-            out.push(build_holiday_forward(&data[pos..pos + SIZE], &names));
-            pos += SIZE;
-        }
-    }
-    out
+    let holidays = HOLIDAYS.read().unwrap();
+    let Some(start) = find_forward(&key, &holidays.raw) else {
+        return Vec::new();
+    };
+    (start..holidays.raw.len())
+        .step_by(SIZE)
+        .map(|pos| &holidays.raw[pos..pos + SIZE])
+        .take_while(|record| record.starts_with(key.as_ref()))
+        .map(|record| build_holiday(record, &holidays.names))
+        .collect()
 }
 
 /// 按目标节日日期反查全部节假日（调休映射）。
 pub fn get_holidays_by_target_ymd(year: i32, month: i32, day: i32) -> Vec<Holiday> {
     let key = format!("{year:04}{month:02}{day:02}");
-    let data = DATA_IN_USE.read().unwrap();
-    let names = NAMES_IN_USE.read().unwrap();
+    let holidays = HOLIDAYS.read().unwrap();
+    let Some(mut pos) = find_backward(&key, &holidays.raw) else {
+        return Vec::new();
+    };
     let mut out = Vec::new();
-    if let Some(mut pos) = find_backward(&key, data.as_str()) {
-        loop {
-            let seg = &data[pos..pos + SIZE];
-            if !seg.ends_with(&key) {
-                break;
-            }
-            out.push(build_holiday_backward(seg, &names));
-            if pos < SIZE {
-                break;
-            }
-            pos -= SIZE;
+    loop {
+        let record = &holidays.raw[pos..pos + SIZE];
+        if !record.ends_with(&key) {
+            break;
         }
-        out.reverse();
+        out.push(build_holiday(record, &holidays.names));
+        if pos < SIZE {
+            break;
+        }
+        pos -= SIZE;
     }
+    drop(holidays);
+    out.reverse();
     out
 }
 

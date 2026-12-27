@@ -19,11 +19,11 @@ pub const EARLY_YEAR_OFFSET: i32 = -1;
 pub const LATE_YEAR_OFFSET: i32 = 0;
 const SUPPORTED_START: (i32, i32, i32) = (1, 3, 1);
 
-fn venetian_year_from_solar(solar: Solar) -> i32 {
+const fn venetian_year_from_solar(solar: Solar) -> i32 {
     if solar.month() >= 3 { solar.year() + LATE_YEAR_OFFSET } else { solar.year() + EARLY_YEAR_OFFSET }
 }
 
-fn start_solar_year(year: i32) -> i32 {
+const fn start_solar_year(year: i32) -> i32 {
     year - LATE_YEAR_OFFSET
 }
 
@@ -100,7 +100,7 @@ impl VenetianYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_venetian(&self, date: Venetian) -> bool {
+    pub const fn contains_venetian(&self, date: Venetian) -> bool {
         date.year() == self.year
     }
 
@@ -127,11 +127,11 @@ impl VenetianYear {
 
 impl CalendarSpan for VenetianYear {
     fn first_solar_day(&self) -> Solar {
-        VenetianYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        VenetianYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -170,7 +170,7 @@ impl VenetianMonth {
         self.month
     }
 
-    pub fn solar_year(&self) -> i32 {
+    pub const fn solar_year(&self) -> i32 {
         if self.month >= 3 { start_solar_year(self.year) } else { start_solar_year(self.year) + 1 }
     }
 
@@ -178,7 +178,7 @@ impl VenetianMonth {
         VenetianYear::from_year(self.year).unwrap()
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         solar_util::days_of_month(self.solar_year(), self.month)
     }
 
@@ -211,7 +211,7 @@ impl VenetianMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_venetian(&self, date: Venetian) -> bool {
+    pub const fn contains_venetian(&self, date: Venetian) -> bool {
         date.year() == self.year && date.month() == self.month
     }
 
@@ -238,11 +238,11 @@ impl VenetianMonth {
 
 impl CalendarSpan for VenetianMonth {
     fn first_solar_day(&self) -> Solar {
-        VenetianMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        VenetianMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -286,7 +286,7 @@ impl Venetian {
         self.day
     }
 
-    pub fn solar_year(&self) -> i32 {
+    pub const fn solar_year(&self) -> i32 {
         if self.month >= 3 { start_solar_year(self.year) } else { start_solar_year(self.year) + 1 }
     }
 
@@ -359,7 +359,7 @@ impl Venetian {
 
 impl CalendarDay for Venetian {
     fn solar(&self) -> Solar {
-        Venetian::solar(self)
+        Self::solar(self)
     }
 }
 

@@ -23,7 +23,7 @@ pub enum Language {
     En,
 }
 
-fn pick<'a>(language: Language, zh: &'a str, en: &'a str) -> &'a str {
+const fn pick<'a>(language: Language, zh: &'a str, en: &'a str) -> &'a str {
     match language {
         Language::ZhCn => zh,
         Language::En => en,
@@ -48,207 +48,204 @@ impl Locale {
         matches!(self.language, Language::ZhCn)
     }
 
-    pub fn year_label(&self) -> &'static str {
+    pub const fn year_label(&self) -> &'static str {
         pick(self.language, "年", "Year")
     }
 
-    pub fn month_label(&self) -> &'static str {
+    pub const fn month_label(&self) -> &'static str {
         pick(self.language, "月", "Month")
     }
 
-    pub fn day_label(&self) -> &'static str {
+    pub const fn day_label(&self) -> &'static str {
         pick(self.language, "日", "Day")
     }
 
-    pub fn hour_label(&self) -> &'static str {
+    pub const fn hour_label(&self) -> &'static str {
         pick(self.language, "时", "Hour")
     }
 
-    pub fn leap_year_label(&self) -> &'static str {
+    pub const fn leap_year_label(&self) -> &'static str {
         pick(self.language, "闰年", "Leap Year")
     }
 
-    pub fn weekday_label(&self) -> &'static str {
+    pub const fn weekday_label(&self) -> &'static str {
         pick(self.language, "星期", "Weekday")
     }
 
-    pub fn sign_label(&self) -> &'static str {
+    pub const fn sign_label(&self) -> &'static str {
         pick(self.language, "座", "Sign")
     }
 
-    pub fn na_yin_label(&self) -> &'static str {
+    pub const fn na_yin_label(&self) -> &'static str {
         pick(self.language, "纳音", "NaYin")
     }
 
-    pub fn direction_label(&self) -> &'static str {
+    pub const fn direction_label(&self) -> &'static str {
         pick(self.language, "方", "Direction")
     }
 
-    pub fn beast_label(&self) -> &'static str {
+    pub const fn beast_label(&self) -> &'static str {
         pick(self.language, "", "Beast")
     }
 
-    pub fn xiu_label(&self) -> &'static str {
+    pub const fn xiu_label(&self) -> &'static str {
         pick(self.language, "星宿", "Xiu")
     }
 
-    pub fn peng_zu_label(&self) -> &'static str {
+    pub const fn peng_zu_label(&self) -> &'static str {
         pick(self.language, "彭祖百忌", "PengZu")
     }
 
-    pub fn xi_position_label(&self) -> &'static str {
+    pub const fn xi_position_label(&self) -> &'static str {
         pick(self.language, "喜神方位", "Xi Position")
     }
 
-    pub fn yang_gui_position_label(&self) -> &'static str {
+    pub const fn yang_gui_position_label(&self) -> &'static str {
         pick(self.language, "阳贵神方位", "YangGui Position")
     }
 
-    pub fn yin_gui_position_label(&self) -> &'static str {
+    pub const fn yin_gui_position_label(&self) -> &'static str {
         pick(self.language, "阴贵神方位", "YinGui Position")
     }
 
-    pub fn fu_position_label(&self) -> &'static str {
+    pub const fn fu_position_label(&self) -> &'static str {
         pick(self.language, "福神方位", "Fu Position")
     }
 
-    pub fn cai_position_label(&self) -> &'static str {
+    pub const fn cai_position_label(&self) -> &'static str {
         pick(self.language, "财神方位", "Cai Position")
     }
 
-    pub fn chong_label(&self) -> &'static str {
+    pub const fn chong_label(&self) -> &'static str {
         pick(self.language, "冲", "Chong")
     }
 
-    pub fn sha_label(&self) -> &'static str {
+    pub const fn sha_label(&self) -> &'static str {
         pick(self.language, "煞", "Sha")
     }
 
-    pub fn buddhist_prefix(&self) -> &'static str {
+    pub const fn buddhist_prefix(&self) -> &'static str {
         pick(self.language, "佛历", "Buddhist")
     }
 
-    pub fn taoist_prefix(&self) -> &'static str {
+    pub const fn taoist_prefix(&self) -> &'static str {
         pick(self.language, "道历", "Taoist")
     }
 
-    pub fn minguo_prefix(&self) -> &'static str {
+    pub const fn minguo_prefix(&self) -> &'static str {
         pick(self.language, "民国", "Minguo")
     }
 
-    pub fn thai_solar_prefix(&self) -> &'static str {
+    pub const fn thai_solar_prefix(&self) -> &'static str {
         pick(self.language, "泰历", "ThaiSolar")
     }
 
-    pub fn japanese_prefix(&self) -> &'static str {
+    pub const fn japanese_prefix(&self) -> &'static str {
         pick(self.language, "和历", "Japanese")
     }
 
-    pub fn juche_prefix(&self) -> &'static str {
+    pub const fn juche_prefix(&self) -> &'static str {
         pick(self.language, "主体", "Juche")
     }
 
-    pub fn dangi_prefix(&self) -> &'static str {
+    pub const fn dangi_prefix(&self) -> &'static str {
         pick(self.language, "檀纪", "Dangi")
     }
 
-    pub fn julian_prefix(&self) -> &'static str {
+    pub const fn julian_prefix(&self) -> &'static str {
         pick(self.language, "儒略历", "Julian")
     }
 
-    pub fn holocene_prefix(&self) -> &'static str {
+    pub const fn holocene_prefix(&self) -> &'static str {
         pick(self.language, "全新世纪", "Holocene")
     }
 
-    pub fn byzantine_prefix(&self) -> &'static str {
+    pub const fn byzantine_prefix(&self) -> &'static str {
         pick(self.language, "拜占庭纪年", "Byzantine")
     }
 
-    pub fn coptic_prefix(&self) -> &'static str {
+    pub const fn coptic_prefix(&self) -> &'static str {
         pick(self.language, "科普特", "Coptic")
     }
 
-    pub fn armenian_prefix(&self) -> &'static str {
+    pub const fn armenian_prefix(&self) -> &'static str {
         pick(self.language, "亚美尼亚", "Armenian")
     }
 
-    pub fn anno_lucis_prefix(&self) -> &'static str {
+    pub const fn anno_lucis_prefix(&self) -> &'static str {
         pick(self.language, "光明纪年", "AnnoLucis")
     }
 
-    pub fn auc_prefix(&self) -> &'static str {
+    pub const fn auc_prefix(&self) -> &'static str {
         pick(self.language, "建城纪年", "AUC")
     }
 
-    pub fn assyrian_prefix(&self) -> &'static str {
+    pub const fn assyrian_prefix(&self) -> &'static str {
         pick(self.language, "亚述", "Assyrian")
     }
 
-    pub fn hispanic_era_prefix(&self) -> &'static str {
+    pub const fn hispanic_era_prefix(&self) -> &'static str {
         pick(self.language, "西班牙纪元", "HispanicEra")
     }
 
-    pub fn saka_prefix(&self) -> &'static str {
+    pub const fn saka_prefix(&self) -> &'static str {
         pick(self.language, "萨卡", "Saka")
     }
 
-    pub fn bengali_prefix(&self) -> &'static str {
+    pub const fn bengali_prefix(&self) -> &'static str {
         pick(self.language, "孟加拉", "Bengali")
     }
 
-    pub fn koki_prefix(&self) -> &'static str {
+    pub const fn koki_prefix(&self) -> &'static str {
         pick(self.language, "皇纪", "Koki")
     }
 
-    pub fn thai_buddhist_prefix(&self) -> &'static str {
+    pub const fn thai_buddhist_prefix(&self) -> &'static str {
         pick(self.language, "泰佛历", "ThaiBuddhist")
     }
 
-    pub fn fasli_prefix(&self) -> &'static str {
+    pub const fn fasli_prefix(&self) -> &'static str {
         pick(self.language, "法斯里", "Fasli")
     }
 
-    pub fn nanakshahi_prefix(&self) -> &'static str {
+    pub const fn nanakshahi_prefix(&self) -> &'static str {
         pick(self.language, "纳纳克沙希", "Nanakshahi")
     }
 
-    pub fn seleucid_prefix(&self) -> &'static str {
+    pub const fn seleucid_prefix(&self) -> &'static str {
         pick(self.language, "塞琉古", "Seleucid")
     }
 
-    pub fn rattanakosin_prefix(&self) -> &'static str {
+    pub const fn rattanakosin_prefix(&self) -> &'static str {
         pick(self.language, "拉达那哥欣", "Rattanakosin")
     }
 
-    pub fn venetian_prefix(&self) -> &'static str {
+    pub const fn venetian_prefix(&self) -> &'static str {
         pick(self.language, "威尼斯", "Venetian")
     }
 
-    pub fn rumi_prefix(&self) -> &'static str {
+    pub const fn rumi_prefix(&self) -> &'static str {
         pick(self.language, "鲁米历", "Rumi")
     }
 
-    pub fn ethiopian_prefix(&self) -> &'static str {
+    pub const fn ethiopian_prefix(&self) -> &'static str {
         pick(self.language, "埃塞", "Ethiopian")
     }
 
-    pub fn tian_yun_label(&self) -> &'static str {
+    pub const fn tian_yun_label(&self) -> &'static str {
         pick(self.language, "天运", "TianYun")
     }
 
-    pub fn lunar_prefix(&self) -> &'static str {
+    pub const fn lunar_prefix(&self) -> &'static str {
         pick(self.language, "农历", "Lunar")
     }
 
-    pub fn leap_label(&self) -> &'static str {
+    pub const fn leap_label(&self) -> &'static str {
         pick(self.language, "闰", "Leap")
     }
 
     pub fn format_ganzhi_with_unit(&self, ganzhi: &str, zodiac_name: &str, unit_label: &str) -> String {
-        match self.language {
-            Language::ZhCn => format!("{ganzhi}({zodiac_name}) {unit_label}"),
-            Language::En => format!("{ganzhi}({zodiac_name}) {unit_label}"),
-        }
+        format!("{ganzhi}({zodiac_name}) {unit_label}")
     }
 
     pub fn format_position(&self, title: &str, position: &str, desc: &str) -> String {
@@ -316,50 +313,35 @@ impl Locale {
             return lunar.to_full_string();
         }
 
-        let mut s = String::new();
-        s.push_str(&self.render_lunar_string(lunar));
-        s.push(' ');
-        s.push_str(&self.format_ganzhi_with_unit(
-            &lunar.year_in_gan_zhi_in_lang(self.language),
-            lunar.year_sheng_xiao_in_lang(self.language),
-            self.year_label(),
-        ));
-        s.push(' ');
-        s.push_str(&self.format_ganzhi_with_unit(
-            &lunar.month_in_gan_zhi_in_lang(self.language),
-            lunar.month_sheng_xiao_in_lang(self.language),
-            self.month_label(),
-        ));
-        s.push(' ');
-        s.push_str(&self.format_ganzhi_with_unit(
-            &lunar.day_in_gan_zhi_in_lang(self.language),
-            lunar.day_sheng_xiao_in_lang(self.language),
-            self.day_label(),
-        ));
-        s.push(' ');
-        s.push_str(&self.format_ganzhi_with_unit(
-            &lunar.time_in_gan_zhi_in_lang(self.language),
-            lunar.time_sheng_xiao_in_lang(self.language),
-            self.hour_label(),
-        ));
+        let mut s = self.render_lunar_string(lunar);
+        let lang = self.language;
+        for (ganzhi, zodiac, unit) in [
+            (lunar.year_in_gan_zhi_in_lang(lang), lunar.year_sheng_xiao_in_lang(lang), self.year_label()),
+            (lunar.month_in_gan_zhi_in_lang(lang), lunar.month_sheng_xiao_in_lang(lang), self.month_label()),
+            (lunar.day_in_gan_zhi_in_lang(lang), lunar.day_sheng_xiao_in_lang(lang), self.day_label()),
+            (lunar.time_in_gan_zhi_in_lang(lang), lunar.time_sheng_xiao_in_lang(lang), self.hour_label()),
+        ] {
+            s.push(' ');
+            s.push_str(&self.format_ganzhi_with_unit(&ganzhi, zodiac, unit));
+        }
         s.push(' ');
         s.push_str(self.na_yin_label());
         s.push_str(" [");
-        s.push_str(lunar.year_nayin_in_lang(self.language));
+        s.push_str(lunar.year_nayin_in_lang(lang));
         s.push(' ');
-        s.push_str(lunar.month_nayin_in_lang(self.language));
+        s.push_str(lunar.month_nayin_in_lang(lang));
         s.push(' ');
-        s.push_str(lunar.day_nayin_in_lang(self.language));
+        s.push_str(lunar.day_nayin_in_lang(lang));
         s.push(' ');
-        s.push_str(lunar.time_nayin_in_lang(self.language));
+        s.push_str(lunar.time_nayin_in_lang(lang));
         s.push(']');
         s.push(' ');
         s.push_str(self.weekday_label());
         s.push(' ');
-        s.push_str(lunar.week_in_lang(self.language));
+        s.push_str(lunar.week_in_lang(lang));
         self.append_named_items(&mut s, lunar.festivals());
         self.append_named_items(&mut s, lunar.other_festivals());
-        let jq = lunar.jie_qi_in_lang(self.language);
+        let jq = lunar.jie_qi_in_lang(lang);
         if !jq.is_empty() {
             s.push_str(" [");
             s.push_str(jq);
@@ -368,67 +350,55 @@ impl Locale {
         s.push(' ');
         s.push_str(self.direction_label());
         s.push(' ');
-        s.push_str(lunar.gong_in_lang(self.language));
+        s.push_str(lunar.gong_in_lang(lang));
         s.push(' ');
         s.push_str(self.beast_label());
         s.push(' ');
-        s.push_str(lunar.shou_in_lang(self.language));
+        s.push_str(lunar.shou_in_lang(lang));
         s.push(' ');
         s.push_str(self.xiu_label());
         s.push_str(" [");
-        s.push_str(lunar.xiu_in_lang(self.language));
+        s.push_str(lunar.xiu_in_lang(lang));
         s.push(' ');
-        s.push_str(lunar.zheng_in_lang(self.language));
+        s.push_str(lunar.zheng_in_lang(lang));
         s.push(' ');
-        s.push_str(lunar.animal_in_lang(self.language));
+        s.push_str(lunar.animal_in_lang(lang));
         s.push_str("](");
-        s.push_str(lunar.xiu_luck_in_lang(self.language));
+        s.push_str(lunar.xiu_luck_in_lang(lang));
         s.push(')');
         s.push(' ');
         s.push_str(self.peng_zu_label());
         s.push_str(" [");
-        s.push_str(lunar.peng_zu_gan_in_lang(self.language));
+        s.push_str(lunar.peng_zu_gan_in_lang(lang));
         s.push(' ');
-        s.push_str(lunar.peng_zu_zhi_in_lang(self.language));
+        s.push_str(lunar.peng_zu_zhi_in_lang(lang));
         s.push(']');
-        s.push(' ');
-        s.push_str(&self.format_position(
-            self.xi_position_label(),
-            direction(lunar.day_position_xi(), self.language),
-            lunar.day_position_xi_desc_in_lang(self.language),
-        ));
-        s.push(' ');
-        s.push_str(&self.format_position(
-            self.yang_gui_position_label(),
-            direction(lunar.day_position_yang_gui(), self.language),
-            lunar.day_position_yang_gui_desc_in_lang(self.language),
-        ));
-        s.push(' ');
-        s.push_str(&self.format_position(
-            self.yin_gui_position_label(),
-            direction(lunar.day_position_yin_gui(), self.language),
-            lunar.day_position_yin_gui_desc_in_lang(self.language),
-        ));
-        s.push(' ');
-        s.push_str(&self.format_position(
-            self.fu_position_label(),
-            direction(lunar.day_position_fu(), self.language),
-            lunar.day_position_fu_desc_in_lang(self.language),
-        ));
-        s.push(' ');
-        s.push_str(&self.format_position(
-            self.cai_position_label(),
-            direction(lunar.day_position_cai(), self.language),
-            lunar.day_position_cai_desc_in_lang(self.language),
-        ));
+        for (label, position, desc) in [
+            (self.xi_position_label(), lunar.day_position_xi(), lunar.day_position_xi_desc_in_lang(lang)),
+            (
+                self.yang_gui_position_label(),
+                lunar.day_position_yang_gui(),
+                lunar.day_position_yang_gui_desc_in_lang(lang),
+            ),
+            (
+                self.yin_gui_position_label(),
+                lunar.day_position_yin_gui(),
+                lunar.day_position_yin_gui_desc_in_lang(lang),
+            ),
+            (self.fu_position_label(), lunar.day_position_fu(), lunar.day_position_fu_desc_in_lang(lang)),
+            (self.cai_position_label(), lunar.day_position_cai(), lunar.day_position_cai_desc_in_lang(lang)),
+        ] {
+            s.push(' ');
+            s.push_str(&self.format_position(label, direction(position, lang), desc));
+        }
         s.push(' ');
         s.push_str(self.chong_label());
         s.push_str(" [");
-        s.push_str(&lunar.day_chong_desc_in_lang(self.language));
+        s.push_str(&lunar.day_chong_desc_in_lang(lang));
         s.push_str("] ");
         s.push_str(self.sha_label());
         s.push_str(" [");
-        s.push_str(lunar.day_sha_in_lang(self.language));
+        s.push_str(lunar.day_sha_in_lang(lang));
         s.push(']');
         s
     }
@@ -447,7 +417,7 @@ impl Locale {
             return foto.to_full_string();
         }
         let mut s = self.render_foto_string(foto);
-        self.append_named_items(&mut s, foto.festivals().iter().map(|festival| festival.name()));
+        self.append_named_items(&mut s, foto.festivals().iter().map(crate::foto::FotoFestival::name));
         s
     }
 
@@ -464,7 +434,7 @@ impl Locale {
         if self.is_zh() {
             return tao.to_full_string();
         }
-        let tian_yun_year = format!("{} {}", tao.lunar().year_in_gan_zhi_in_lang(self.language), self.year_label(),);
+        let tian_yun_year = format!("{} {}", tao.lunar().year_in_gan_zhi_in_lang(self.language), self.year_label());
         format!(
             "{} {} {}, {} {}. {} {}, {} {}. {} {} {}, {} {}.",
             self.taoist_prefix(),
@@ -1396,7 +1366,6 @@ pub fn ganzhi(gan_name: &str, zhi_name: &str, language: Language) -> String {
 
 pub fn jieqi(name: &str, language: Language) -> &'static str {
     match name {
-        "" => "",
         "冬至" => pick(language, "冬至", "Winter Solstice"),
         "小寒" => pick(language, "小寒", "Minor Cold"),
         "大寒" => pick(language, "大寒", "Major Cold"),

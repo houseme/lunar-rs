@@ -11,11 +11,11 @@ use crate::multi_calendar::{
 use crate::solar::next_ym;
 use crate::{LunarError, Solar};
 
-fn is_leap_year(year: i32) -> bool {
+const fn is_leap_year(year: i32) -> bool {
     year.rem_euclid(4) == 0
 }
 
-fn days_in_month(year: i32, month: i32) -> i32 {
+const fn days_in_month(year: i32, month: i32) -> i32 {
     match month {
         1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
         4 | 6 | 9 | 11 => 30,
@@ -42,14 +42,13 @@ fn julian_day_number(year: i32, month: i32, day: i32) -> f64 {
 }
 
 fn from_julian_day(jd: f64) -> (i32, i32, i32) {
-    let a = (jd + 0.5).floor() as i64;
-    let b = a + 1524;
-    let c = (((b as f64) - 122.1) / 365.25).floor() as i64;
-    let d = (365.25 * c as f64).floor() as i64;
-    let e = (((b - d) as f64) / 30.6001).floor() as i64;
-    let day = b - d - (30.6001 * e as f64).floor() as i64;
-    let month = if e < 14 { e - 1 } else { e - 13 };
-    let year = if month > 2 { c - 4716 } else { c - 4715 };
+    let shifted_day = (jd + 0.5).floor() as i64 + 1524;
+    let shifted_year = ((shifted_day as f64 - 122.1) / 365.25).floor() as i64;
+    let day_in_year = shifted_day - (365.25 * shifted_year as f64).floor() as i64;
+    let shifted_month = (day_in_year as f64 / 30.6001).floor() as i64;
+    let day = day_in_year - (30.6001 * shifted_month as f64).floor() as i64;
+    let month = if shifted_month < 14 { shifted_month - 1 } else { shifted_month - 13 };
+    let year = if month > 2 { shifted_year - 4716 } else { shifted_year - 4715 };
     (year as i32, month as i32, day as i32)
 }
 
@@ -68,11 +67,11 @@ impl JulianYear {
         self.year
     }
 
-    pub fn is_leap(&self) -> bool {
+    pub const fn is_leap(&self) -> bool {
         is_leap_year(self.year)
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         if self.is_leap() { 366 } else { 365 }
     }
 
@@ -104,7 +103,7 @@ impl JulianYear {
         self.last_day().solar()
     }
 
-    pub fn next(&self, years: i32) -> Self {
+    pub const fn next(&self, years: i32) -> Self {
         Self::from_year(self.year + years)
     }
 
@@ -112,7 +111,7 @@ impl JulianYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_julian(&self, julian: Julian) -> bool {
+    pub const fn contains_julian(&self, julian: Julian) -> bool {
         julian.year() == self.year
     }
 
@@ -139,11 +138,11 @@ impl JulianYear {
 
 impl CalendarSpan for JulianYear {
     fn first_solar_day(&self) -> Solar {
-        JulianYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        JulianYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -176,11 +175,11 @@ impl JulianMonth {
         self.month
     }
 
-    pub fn julian_year(&self) -> JulianYear {
+    pub const fn julian_year(&self) -> JulianYear {
         JulianYear::from_year(self.year)
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         days_in_month(self.year, self.month)
     }
 
@@ -204,7 +203,7 @@ impl JulianMonth {
         (1..=self.day_count()).map(|day| Julian::from_ymd(self.year, self.month, day).unwrap()).collect()
     }
 
-    pub fn next(&self, months: i32) -> Self {
+    pub const fn next(&self, months: i32) -> Self {
         let (year, month) = next_ym(self.year, self.month, months);
         Self { year, month }
     }
@@ -213,7 +212,7 @@ impl JulianMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_julian(&self, julian: Julian) -> bool {
+    pub const fn contains_julian(&self, julian: Julian) -> bool {
         julian.year() == self.year && julian.month() == self.month
     }
 
@@ -240,11 +239,11 @@ impl JulianMonth {
 
 impl CalendarSpan for JulianMonth {
     fn first_solar_day(&self) -> Solar {
-        JulianMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        JulianMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -289,7 +288,7 @@ impl Julian {
         self.day
     }
 
-    pub fn julian_year(&self) -> JulianYear {
+    pub const fn julian_year(&self) -> JulianYear {
         JulianYear::from_year(self.year)
     }
 
@@ -358,7 +357,7 @@ impl Julian {
 
 impl CalendarDay for Julian {
     fn solar(&self) -> Solar {
-        Julian::solar(self)
+        Self::solar(self)
     }
 }
 

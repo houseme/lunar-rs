@@ -182,19 +182,19 @@ impl<'a> DecadeFortune<'a> {
         self.index
     }
 
-    pub fn start_age(&self) -> i32 {
+    pub const fn start_age(&self) -> i32 {
         self.child_limit.end_solar().year() - self.child_limit.start_solar().year() + 1 + self.index * 10
     }
 
-    pub fn end_age(&self) -> i32 {
+    pub const fn end_age(&self) -> i32 {
         self.start_age() + 9
     }
 
-    pub fn start_year(&self) -> i32 {
+    pub const fn start_year(&self) -> i32 {
         self.child_limit.end_solar().year() + self.index * 10
     }
 
-    pub fn end_year(&self) -> i32 {
+    pub const fn end_year(&self) -> i32 {
         self.start_year() + 9
     }
 
@@ -237,11 +237,11 @@ impl<'a> Fortune<'a> {
         self.index
     }
 
-    pub fn age(&self) -> i32 {
+    pub const fn age(&self) -> i32 {
         self.child_limit.end_solar().year() - self.child_limit.start_solar().year() + 1 + self.index
     }
 
-    pub fn year(&self) -> i32 {
+    pub const fn year(&self) -> i32 {
         self.child_limit.end_solar().year() + self.index
     }
 
@@ -352,7 +352,7 @@ impl ChildLimitProvider for LunarSect2ChildLimitProvider {
     }
 }
 
-fn is_forward(lunar: &Lunar, gender: Gender) -> bool {
+const fn is_forward(lunar: &Lunar, gender: Gender) -> bool {
     let yang = lunar.year_gan_index_exact() % 2 == 0;
     let man = gender.is_man();
     (yang && man) || (!yang && !man)

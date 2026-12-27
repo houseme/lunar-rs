@@ -31,7 +31,7 @@ impl SolarYear {
         self.year()
     }
 
-    pub fn get_day_count(&self) -> i32 {
+    pub const fn get_day_count(&self) -> i32 {
         if self.year == 1582 {
             355
         } else if self.is_leap() {
@@ -88,10 +88,10 @@ impl fmt::Display for SolarYear {
 
 impl CalendarSpan for SolarYear {
     fn first_solar_day(&self) -> Solar {
-        SolarYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        SolarYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }

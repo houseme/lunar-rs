@@ -42,11 +42,11 @@ impl KokiYear {
         self.year - YEAR_OFFSET
     }
 
-    pub fn is_leap(&self) -> bool {
+    pub const fn is_leap(&self) -> bool {
         solar_util::is_leap_year(self.solar_year())
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         if self.is_leap() { 366 } else { 365 }
     }
 
@@ -86,7 +86,7 @@ impl KokiYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_koki(&self, koki: Koki) -> bool {
+    pub const fn contains_koki(&self, koki: Koki) -> bool {
         koki.year() == self.year
     }
 
@@ -113,11 +113,11 @@ impl KokiYear {
 
 impl CalendarSpan for KokiYear {
     fn first_solar_day(&self) -> Solar {
-        KokiYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        KokiYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -171,7 +171,7 @@ impl KokiMonth {
         KokiYear::from_year(self.year).unwrap()
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         solar_util::days_of_month(self.solar_year(), self.month)
     }
 
@@ -204,7 +204,7 @@ impl KokiMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_koki(&self, koki: Koki) -> bool {
+    pub const fn contains_koki(&self, koki: Koki) -> bool {
         koki.year() == self.year && koki.month() == self.month
     }
 
@@ -231,11 +231,11 @@ impl KokiMonth {
 
 impl CalendarSpan for KokiMonth {
     fn first_solar_day(&self) -> Solar {
-        KokiMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        KokiMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -352,7 +352,7 @@ impl Koki {
 
 impl CalendarDay for Koki {
     fn solar(&self) -> Solar {
-        Koki::solar(self)
+        Self::solar(self)
     }
 }
 

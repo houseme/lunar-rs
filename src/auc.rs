@@ -37,11 +37,11 @@ impl AucYear {
         self.year - YEAR_OFFSET
     }
 
-    pub fn is_leap(&self) -> bool {
+    pub const fn is_leap(&self) -> bool {
         solar_util::is_leap_year(self.solar_year())
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         if self.is_leap() { 366 } else { 365 }
     }
 
@@ -81,7 +81,7 @@ impl AucYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_auc(&self, auc: Auc) -> bool {
+    pub const fn contains_auc(&self, auc: Auc) -> bool {
         auc.year() == self.year
     }
 
@@ -108,11 +108,11 @@ impl AucYear {
 
 impl CalendarSpan for AucYear {
     fn first_solar_day(&self) -> Solar {
-        AucYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        AucYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -161,7 +161,7 @@ impl AucMonth {
         AucYear::from_year(self.year).unwrap()
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         solar_util::days_of_month(self.solar_year(), self.month)
     }
 
@@ -194,7 +194,7 @@ impl AucMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_auc(&self, auc: Auc) -> bool {
+    pub const fn contains_auc(&self, auc: Auc) -> bool {
         auc.year() == self.year && auc.month() == self.month
     }
 
@@ -221,11 +221,11 @@ impl AucMonth {
 
 impl CalendarSpan for AucMonth {
     fn first_solar_day(&self) -> Solar {
-        AucMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        AucMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -342,7 +342,7 @@ impl Auc {
 
 impl CalendarDay for Auc {
     fn solar(&self) -> Solar {
-        Auc::solar(self)
+        Self::solar(self)
     }
 }
 

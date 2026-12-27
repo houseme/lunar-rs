@@ -15,7 +15,7 @@ use crate::{LunarError, Solar};
 pub const YEAR_OFFSET: i32 = 78;
 const FIRST_SUPPORTED_SOLAR_YEAR: i32 = 79;
 
-fn start_day_in_march(solar_year: i32) -> i32 {
+const fn start_day_in_march(solar_year: i32) -> i32 {
     if solar_util::is_leap_year(solar_year) { 21 } else { 22 }
 }
 
@@ -23,7 +23,7 @@ fn start_of_saka_year(solar_year: i32) -> Solar {
     Solar::from_ymd(solar_year, 3, start_day_in_march(solar_year)).unwrap()
 }
 
-fn month_lengths(solar_year: i32) -> [i32; 12] {
+const fn month_lengths(solar_year: i32) -> [i32; 12] {
     if solar_util::is_leap_year(solar_year) {
         [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 30]
     } else {
@@ -58,7 +58,7 @@ impl SakaYear {
         self.year + YEAR_OFFSET
     }
 
-    pub fn is_leap(&self) -> bool {
+    pub const fn is_leap(&self) -> bool {
         solar_util::is_leap_year(self.solar_year())
     }
 
@@ -102,7 +102,7 @@ impl SakaYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_saka(&self, saka: Saka) -> bool {
+    pub const fn contains_saka(&self, saka: Saka) -> bool {
         saka.year() == self.year
     }
 
@@ -129,11 +129,11 @@ impl SakaYear {
 
 impl CalendarSpan for SakaYear {
     fn first_solar_day(&self) -> Solar {
-        SakaYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        SakaYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -180,7 +180,7 @@ impl SakaMonth {
         SakaYear::from_year(self.year).unwrap()
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         month_lengths(self.solar_year())[(self.month - 1) as usize]
     }
 
@@ -213,7 +213,7 @@ impl SakaMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_saka(&self, saka: Saka) -> bool {
+    pub const fn contains_saka(&self, saka: Saka) -> bool {
         saka.year() == self.year && saka.month() == self.month
     }
 
@@ -240,11 +240,11 @@ impl SakaMonth {
 
 impl CalendarSpan for SakaMonth {
     fn first_solar_day(&self) -> Solar {
-        SakaMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        SakaMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -289,13 +289,11 @@ impl Saka {
 
         let mut day_offset = solar.subtract(&start);
         let lengths = month_lengths(start.year());
-        let mut month = 1;
-        for len in lengths {
+        for (month, len) in (1..).zip(lengths) {
             if day_offset < len {
                 return Ok(Self { year: saka_year, month, day: day_offset + 1 });
             }
             day_offset -= len;
-            month += 1;
         }
 
         Err(LunarError::Parse(format!("unsupported saka date: {}", solar.to_ymd())))
@@ -389,7 +387,7 @@ impl Saka {
 
 impl CalendarDay for Saka {
     fn solar(&self) -> Solar {
-        Saka::solar(self)
+        Self::solar(self)
     }
 }
 

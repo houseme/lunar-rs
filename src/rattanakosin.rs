@@ -19,11 +19,11 @@ pub const EARLY_YEAR_OFFSET: i32 = -1782;
 pub const LATE_YEAR_OFFSET: i32 = -1781;
 const SUPPORTED_START: (i32, i32, i32) = (1782, 4, 1);
 
-fn rattanakosin_year_from_solar(solar: Solar) -> i32 {
+const fn rattanakosin_year_from_solar(solar: Solar) -> i32 {
     if solar.month() >= 4 { solar.year() + LATE_YEAR_OFFSET } else { solar.year() + EARLY_YEAR_OFFSET }
 }
 
-fn start_solar_year(year: i32) -> i32 {
+const fn start_solar_year(year: i32) -> i32 {
     year - LATE_YEAR_OFFSET
 }
 
@@ -99,7 +99,7 @@ impl RattanakosinYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_rattanakosin(&self, date: Rattanakosin) -> bool {
+    pub const fn contains_rattanakosin(&self, date: Rattanakosin) -> bool {
         date.year() == self.year
     }
 
@@ -126,11 +126,11 @@ impl RattanakosinYear {
 
 impl CalendarSpan for RattanakosinYear {
     fn first_solar_day(&self) -> Solar {
-        RattanakosinYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        RattanakosinYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -169,7 +169,7 @@ impl RattanakosinMonth {
         self.month
     }
 
-    pub fn solar_year(&self) -> i32 {
+    pub const fn solar_year(&self) -> i32 {
         if self.month >= 4 { start_solar_year(self.year) } else { start_solar_year(self.year) + 1 }
     }
 
@@ -177,7 +177,7 @@ impl RattanakosinMonth {
         RattanakosinYear::from_year(self.year).unwrap()
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         solar_util::days_of_month(self.solar_year(), self.month)
     }
 
@@ -210,7 +210,7 @@ impl RattanakosinMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_rattanakosin(&self, date: Rattanakosin) -> bool {
+    pub const fn contains_rattanakosin(&self, date: Rattanakosin) -> bool {
         date.year() == self.year && date.month() == self.month
     }
 
@@ -237,11 +237,11 @@ impl RattanakosinMonth {
 
 impl CalendarSpan for RattanakosinMonth {
     fn first_solar_day(&self) -> Solar {
-        RattanakosinMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        RattanakosinMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -285,7 +285,7 @@ impl Rattanakosin {
         self.day
     }
 
-    pub fn solar_year(&self) -> i32 {
+    pub const fn solar_year(&self) -> i32 {
         if self.month >= 4 { start_solar_year(self.year) } else { start_solar_year(self.year) + 1 }
     }
 
@@ -358,7 +358,7 @@ impl Rattanakosin {
 
 impl CalendarDay for Rattanakosin {
     fn solar(&self) -> Solar {
-        Rattanakosin::solar(self)
+        Self::solar(self)
     }
 }
 

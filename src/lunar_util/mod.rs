@@ -36,7 +36,6 @@ pub fn get_time_zhi_index(hm: &str) -> i64 {
 pub(crate) const fn time_zhi_index_from_hour(hour: i32) -> i64 {
     match hour {
         1..=22 => ((hour + 1) / 2) as i64,
-        0 | 23 => 0,
         _ => 0,
     }
 }
@@ -62,7 +61,7 @@ pub fn festival(month: i32, day: i32) -> Option<&'static str> {
 }
 
 pub fn other_festivals(month: i32, day: i32) -> &'static [&'static str] {
-    OTHER_FESTIVAL_INDEX.get(&month_day_key(month, day)).map(Vec::as_slice).unwrap_or(&[])
+    OTHER_FESTIVAL_INDEX.get(&month_day_key(month, day)).map_or(&[], Vec::as_slice)
 }
 
 /// 六十甲子序号（0..59），未找到返回 -1。

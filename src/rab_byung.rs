@@ -1,4 +1,4 @@
-//! RabByung / Tibetan calendar.
+//! `RabByung` / Tibetan calendar.
 //!
 //! This Phase 4 slice ports the year/month/day layers needed for core
 //! conversion and validation. The supported conversion window follows the
@@ -73,7 +73,8 @@ impl fmt::Display for RabByungElement {
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct RabByungYear {
-    rab_byung_index: usize,
+    #[cfg_attr(feature = "serde", serde(rename = "rab_byung_index"))]
+    cycle: usize,
     element_index: usize,
     zodiac_index: usize,
 }
@@ -88,26 +89,26 @@ impl RabByungYear {
         let zodiac_index = sixty_cycle_index % 12;
         let element_index = ((sixty_cycle_index % 10) / 2) % 5;
 
-        Ok(Self { rab_byung_index: ((year - 1024) / 60) as usize, element_index, zodiac_index })
+        Ok(Self { cycle: ((year - 1024) / 60) as usize, element_index, zodiac_index })
     }
 
     pub const fn rab_byung_index(&self) -> usize {
-        self.rab_byung_index
+        self.cycle
     }
 
-    pub fn year(&self) -> i32 {
-        1024 + self.rab_byung_index as i32 * 60 + self.sixty_cycle_index() as i32
+    pub const fn year(&self) -> i32 {
+        1024 + self.cycle as i32 * 60 + self.sixty_cycle_index() as i32
     }
 
     pub const fn element(&self) -> RabByungElement {
         RabByungElement::from_index(self.element_index)
     }
 
-    pub fn zodiac(&self) -> Zodiac {
+    pub const fn zodiac(&self) -> Zodiac {
         Zodiac::new(ZODIAC_NAMES[self.zodiac_index])
     }
 
-    pub fn leap_month(&self) -> usize {
+    pub const fn leap_month(&self) -> usize {
         let mut y = 1_i32;
         let mut m = 4_i32;
         let mut t = 1_i32;
@@ -127,7 +128,7 @@ impl RabByungYear {
         if y == current_year { m as usize } else { 0 }
     }
 
-    pub fn month_count(&self) -> usize {
+    pub const fn month_count(&self) -> usize {
         if self.leap_month() > 0 { 13 } else { 12 }
     }
 
@@ -135,7 +136,7 @@ impl RabByungYear {
         Self::from_year(self.year() + years)
     }
 
-    pub fn contains_solar(&self, solar: Solar) -> bool {
+    pub const fn contains_solar(&self, solar: Solar) -> bool {
         self.year() == solar.year()
     }
 
@@ -179,7 +180,7 @@ impl RabByungYear {
         span_find_events_until(self, end, query)
     }
 
-    fn sixty_cycle_index(&self) -> usize {
+    const fn sixty_cycle_index(&self) -> usize {
         let zodiac_index = self.zodiac_index as i32;
         (6 * (self.element_index as i32 * 2 + zodiac_index.rem_euclid(2)) - 5 * zodiac_index).rem_euclid(60) as usize
     }
@@ -223,23 +224,17 @@ impl RabByungYear {
 
 impl CalendarSpan for RabByungYear {
     fn first_solar_day(&self) -> Solar {
-        RabByungYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        RabByungYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
 impl fmt::Display for RabByungYear {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "第{}饶迥{}{}年",
-            Self::chinese_number(self.rab_byung_index + 1),
-            self.element(),
-            self.zodiac().name()
-        )
+        write!(f, "第{}饶迥{}{}年", Self::chinese_number(self.cycle + 1), self.element(), self.zodiac().name())
     }
 }
 
@@ -248,10 +243,8 @@ const MONTH_DAY_DATA: &str = include_str!("rab_byung_month_days.txt");
 static RAB_BYUNG_MONTH_DAYS: LazyLock<HashMap<i32, Vec<i32>>> = LazyLock::new(|| {
     let mut map = HashMap::new();
     let years = MONTH_DAY_DATA.trim().split(',');
-    let mut year = 1950_i32;
-    let mut month_index = 11_i32;
-
-    for segment in years {
+    for (year, segment) in (1950..).zip(years) {
+        let mut month_index = if year == 1950 { 11 } else { 0 };
         let mut remain = segment;
         while !remain.is_empty() {
             let mut chars = remain.chars();
@@ -264,8 +257,6 @@ static RAB_BYUNG_MONTH_DAYS: LazyLock<HashMap<i32, Vec<i32>>> = LazyLock::new(||
             month_index += 1;
             remain = &remain[1 + len..];
         }
-        year += 1;
-        month_index = 0;
     }
 
     map
@@ -314,7 +305,7 @@ impl RabByungMonth {
         self.leap
     }
 
-    pub fn month_with_leap(&self) -> i32 {
+    pub const fn month_with_leap(&self) -> i32 {
         if self.leap { -self.month } else { self.month }
     }
 
@@ -461,11 +452,11 @@ impl RabByungMonth {
 
 impl CalendarSpan for RabByungMonth {
     fn first_solar_day(&self) -> Solar {
-        RabByungMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        RabByungMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -549,7 +540,7 @@ impl RabByungDay {
         self.leap_day
     }
 
-    pub fn day_with_leap(&self) -> i32 {
+    pub const fn day_with_leap(&self) -> i32 {
         if self.leap_day { -self.day } else { self.day }
     }
 
@@ -627,7 +618,7 @@ impl RabByungDay {
 
 impl CalendarDay for RabByungDay {
     fn solar(&self) -> Solar {
-        RabByungDay::solar(self)
+        Self::solar(self)
     }
 }
 

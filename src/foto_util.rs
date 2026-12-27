@@ -30,11 +30,11 @@ pub fn get_xiu(month: i32, day: i32) -> &'static str {
 }
 
 pub fn festivals(month: i32, day: i32) -> &'static [Vec<&'static str>] {
-    FESTIVAL_INDEX.get(&month_day_key(month, day)).map(Vec::as_slice).unwrap_or(&[])
+    FESTIVAL_INDEX.get(&month_day_key(month, day)).map_or(&[], Vec::as_slice)
 }
 
 pub fn other_festivals(month: i32, day: i32) -> &'static [&'static str] {
-    OTHER_FESTIVAL_INDEX.get(&month_day_key(month, day)).map(Vec::as_slice).unwrap_or(&[])
+    OTHER_FESTIVAL_INDEX.get(&month_day_key(month, day)).map_or(&[], Vec::as_slice)
 }
 
 pub fn is_day_zhai_guan_yin(month: i32, day: i32) -> bool {

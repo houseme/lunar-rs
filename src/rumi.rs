@@ -19,19 +19,19 @@ const JANUARY_YEAR_START: (i32, i32, i32) = (1918, 1, 1);
 const FIRST_YEAR: i32 = 1256;
 const TRANSITION_YEAR: i32 = 1333;
 
-fn pre_realign(year: i32) -> bool {
+const fn pre_realign(year: i32) -> bool {
     year < TRANSITION_YEAR
 }
 
-fn post_january_year_start(year: i32) -> bool {
+const fn post_january_year_start(year: i32) -> bool {
     year > TRANSITION_YEAR
 }
 
-fn first_month_number(year: i32) -> i32 {
+const fn first_month_number(year: i32) -> i32 {
     if post_january_year_start(year) { 1 } else { 3 }
 }
 
-fn last_month_number(year: i32) -> i32 {
+const fn last_month_number(year: i32) -> i32 {
     if pre_realign(year) { 2 } else { 12 }
 }
 
@@ -47,7 +47,7 @@ fn rumi_year_from_solar(solar: Solar) -> i32 {
     }
 }
 
-fn month_sequence(year: i32) -> &'static [i32] {
+const fn month_sequence(year: i32) -> &'static [i32] {
     if post_january_year_start(year) {
         &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     } else if year == TRANSITION_YEAR {
@@ -157,7 +157,7 @@ impl RumiYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_rumi(&self, rumi: Rumi) -> bool {
+    pub const fn contains_rumi(&self, rumi: Rumi) -> bool {
         rumi.year() == self.year
     }
 
@@ -184,11 +184,11 @@ impl RumiYear {
 
 impl CalendarSpan for RumiYear {
     fn first_solar_day(&self) -> Solar {
-        RumiYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        RumiYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -227,7 +227,7 @@ impl RumiMonth {
         self.month
     }
 
-    pub fn solar_year(&self) -> i32 {
+    pub const fn solar_year(&self) -> i32 {
         if post_january_year_start(self.year) {
             self.year + YEAR_OFFSET
         } else if self.year == TRANSITION_YEAR {
@@ -285,7 +285,7 @@ impl RumiMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_rumi(&self, rumi: Rumi) -> bool {
+    pub const fn contains_rumi(&self, rumi: Rumi) -> bool {
         rumi.year() == self.year && rumi.month() == self.month
     }
 
@@ -312,11 +312,11 @@ impl RumiMonth {
 
 impl CalendarSpan for RumiMonth {
     fn first_solar_day(&self) -> Solar {
-        RumiMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        RumiMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -447,7 +447,7 @@ impl Rumi {
 
 impl CalendarDay for Rumi {
     fn solar(&self) -> Solar {
-        Rumi::solar(self)
+        Self::solar(self)
     }
 }
 

@@ -20,7 +20,7 @@ static WU_LA_INDEX: LazyLock<HashSet<i32>> =
     LazyLock::new(|| WU_LA.iter().filter_map(|key| parse_month_day_key(key)).collect());
 
 pub fn festivals(month: i32, day: i32) -> &'static [Vec<&'static str>] {
-    FESTIVAL_INDEX.get(&month_day_key(month, day)).map(Vec::as_slice).unwrap_or(&[])
+    FESTIVAL_INDEX.get(&month_day_key(month, day)).map_or(&[], Vec::as_slice)
 }
 
 pub fn is_day_san_hui(month: i32, day: i32) -> bool {

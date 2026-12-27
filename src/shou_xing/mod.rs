@@ -10,3 +10,12 @@ mod data;
 mod engine;
 
 pub use engine::{J2000, calc_qi, calc_shuo, moon_phase_julian_day, qi_accurate_2};
+
+/// 估算该年节气序列的起点（上一个冬至），单位为相对 J2000 的天数。
+pub fn winter_solstice_estimate(year: i32) -> f64 {
+    // 先计算整年跨度，保留取整前乘法和加法各自的舍入。
+    let elapsed_days = f64::from(year - 2000) * 365.2422;
+    let jd = (elapsed_days + 180.0).floor();
+    let w = ((jd - 355.0 + 183.0) / 365.2422).floor().mul_add(365.2422, 355.0);
+    if calc_qi(w) > jd { w - 365.2422 } else { w }
+}

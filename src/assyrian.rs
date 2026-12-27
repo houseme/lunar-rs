@@ -19,11 +19,11 @@ pub const EARLY_YEAR_OFFSET: i32 = 4749;
 pub const LATE_YEAR_OFFSET: i32 = 4750;
 const FIRST_SUPPORTED_YEAR: i32 = EARLY_YEAR_OFFSET + 1;
 
-fn assyrian_year_from_solar(solar: Solar) -> i32 {
+const fn assyrian_year_from_solar(solar: Solar) -> i32 {
     if solar.month() >= 4 { solar.year() + LATE_YEAR_OFFSET } else { solar.year() + EARLY_YEAR_OFFSET }
 }
 
-fn start_solar_year(assyrian_year: i32) -> i32 {
+const fn start_solar_year(assyrian_year: i32) -> i32 {
     assyrian_year - LATE_YEAR_OFFSET
 }
 
@@ -52,7 +52,7 @@ impl AssyrianYear {
         self.year
     }
 
-    fn first_month_number(&self) -> i32 {
+    const fn first_month_number(self) -> i32 {
         if self.year == FIRST_SUPPORTED_YEAR { 1 } else { 4 }
     }
 
@@ -108,7 +108,7 @@ impl AssyrianYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_assyrian(&self, assyrian: Assyrian) -> bool {
+    pub const fn contains_assyrian(&self, assyrian: Assyrian) -> bool {
         assyrian.year() == self.year
     }
 
@@ -135,11 +135,11 @@ impl AssyrianYear {
 
 impl CalendarSpan for AssyrianYear {
     fn first_solar_day(&self) -> Solar {
-        AssyrianYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        AssyrianYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -185,7 +185,7 @@ impl AssyrianMonth {
         self.month
     }
 
-    pub fn solar_year(&self) -> i32 {
+    pub const fn solar_year(&self) -> i32 {
         if self.year == FIRST_SUPPORTED_YEAR || self.month < 4 {
             start_solar_year(self.year) + 1
         } else {
@@ -197,7 +197,7 @@ impl AssyrianMonth {
         AssyrianYear::from_year(self.year).unwrap()
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         solar_util::days_of_month(self.solar_year(), self.month)
     }
 
@@ -230,7 +230,7 @@ impl AssyrianMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_assyrian(&self, assyrian: Assyrian) -> bool {
+    pub const fn contains_assyrian(&self, assyrian: Assyrian) -> bool {
         assyrian.year() == self.year && assyrian.month() == self.month
     }
 
@@ -257,11 +257,11 @@ impl AssyrianMonth {
 
 impl CalendarSpan for AssyrianMonth {
     fn first_solar_day(&self) -> Solar {
-        AssyrianMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        AssyrianMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -305,7 +305,7 @@ impl Assyrian {
         self.day
     }
 
-    pub fn solar_year(&self) -> i32 {
+    pub const fn solar_year(&self) -> i32 {
         if self.year == FIRST_SUPPORTED_YEAR || self.month < 4 {
             start_solar_year(self.year) + 1
         } else {
@@ -382,7 +382,7 @@ impl Assyrian {
 
 impl CalendarDay for Assyrian {
     fn solar(&self) -> Solar {
-        Assyrian::solar(self)
+        Self::solar(self)
     }
 }
 

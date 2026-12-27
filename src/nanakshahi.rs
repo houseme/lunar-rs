@@ -24,7 +24,7 @@ fn nanakshahi_year_from_solar(solar: Solar) -> i32 {
     }
 }
 
-fn start_solar_year(nanakshahi_year: i32) -> i32 {
+const fn start_solar_year(nanakshahi_year: i32) -> i32 {
     nanakshahi_year + LATE_YEAR_OFFSET
 }
 
@@ -32,7 +32,7 @@ fn year_start_solar(nanakshahi_year: i32) -> Solar {
     Solar::from_ymd(start_solar_year(nanakshahi_year), 3, 14).unwrap()
 }
 
-fn month_lengths(nanakshahi_year: i32) -> [i32; 12] {
+const fn month_lengths(nanakshahi_year: i32) -> [i32; 12] {
     let next_solar_year = start_solar_year(nanakshahi_year) + 1;
     [31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 30, if solar_util::is_leap_year(next_solar_year) { 31 } else { 30 }]
 }
@@ -68,7 +68,7 @@ impl NanakshahiYear {
         month_lengths(self.year).iter().sum()
     }
 
-    pub fn is_leap(&self) -> bool {
+    pub const fn is_leap(&self) -> bool {
         month_lengths(self.year)[11] == 31
     }
 
@@ -108,7 +108,7 @@ impl NanakshahiYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_nanakshahi(&self, nanakshahi: Nanakshahi) -> bool {
+    pub const fn contains_nanakshahi(&self, nanakshahi: Nanakshahi) -> bool {
         nanakshahi.year() == self.year
     }
 
@@ -135,11 +135,11 @@ impl NanakshahiYear {
 
 impl CalendarSpan for NanakshahiYear {
     fn first_solar_day(&self) -> Solar {
-        NanakshahiYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        NanakshahiYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -186,7 +186,7 @@ impl NanakshahiMonth {
         NanakshahiYear::from_year(self.year).unwrap()
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         month_lengths(self.year)[(self.month - 1) as usize]
     }
 
@@ -219,7 +219,7 @@ impl NanakshahiMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_nanakshahi(&self, nanakshahi: Nanakshahi) -> bool {
+    pub const fn contains_nanakshahi(&self, nanakshahi: Nanakshahi) -> bool {
         nanakshahi.year() == self.year && nanakshahi.month() == self.month
     }
 
@@ -246,11 +246,11 @@ impl NanakshahiMonth {
 
 impl CalendarSpan for NanakshahiMonth {
     fn first_solar_day(&self) -> Solar {
-        NanakshahiMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        NanakshahiMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -292,13 +292,11 @@ impl Nanakshahi {
         let start = Solar::from_ymd(start_year, 3, 14).unwrap();
         let mut day_offset = solar.subtract(&start);
         let lengths = month_lengths(nanakshahi_year);
-        let mut month = 1;
-        for len in lengths {
+        for (month, len) in (1..).zip(lengths) {
             if day_offset < len {
                 return Ok(Self { year: nanakshahi_year, month, day: day_offset + 1 });
             }
             day_offset -= len;
-            month += 1;
         }
 
         Err(LunarError::Parse(format!("unsupported nanakshahi date: {}", solar.to_ymd())))
@@ -392,7 +390,7 @@ impl Nanakshahi {
 
 impl CalendarDay for Nanakshahi {
     fn solar(&self) -> Solar {
-        Nanakshahi::solar(self)
+        Self::solar(self)
     }
 }
 

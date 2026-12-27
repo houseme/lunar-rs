@@ -34,11 +34,11 @@ impl MinguoYear {
         self.year + EPOCH_YEAR
     }
 
-    pub fn is_leap(&self) -> bool {
+    pub const fn is_leap(&self) -> bool {
         solar_util::is_leap_year(self.solar_year())
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         if self.is_leap() { 366 } else { 365 }
     }
 
@@ -70,7 +70,7 @@ impl MinguoYear {
         self.last_day().solar()
     }
 
-    pub fn next(&self, years: i32) -> Self {
+    pub const fn next(&self, years: i32) -> Self {
         Self::from_year(self.year + years)
     }
 
@@ -78,7 +78,7 @@ impl MinguoYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_minguo(&self, minguo: Minguo) -> bool {
+    pub const fn contains_minguo(&self, minguo: Minguo) -> bool {
         minguo.year() == self.year
     }
 
@@ -105,11 +105,11 @@ impl MinguoYear {
 
 impl CalendarSpan for MinguoYear {
     fn first_solar_day(&self) -> Solar {
-        MinguoYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        MinguoYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -153,11 +153,11 @@ impl MinguoMonth {
         self.month
     }
 
-    pub fn minguo_year(&self) -> MinguoYear {
+    pub const fn minguo_year(&self) -> MinguoYear {
         MinguoYear::from_year(self.year)
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         solar_util::days_of_month(self.solar_year(), self.month)
     }
 
@@ -181,7 +181,7 @@ impl MinguoMonth {
         (1..=self.day_count()).map(|day| Minguo::from_ymd(self.year, self.month, day).unwrap()).collect()
     }
 
-    pub fn next(&self, months: i32) -> Self {
+    pub const fn next(&self, months: i32) -> Self {
         let (year, month) = next_ym(self.year, self.month, months);
         Self { year, month }
     }
@@ -190,7 +190,7 @@ impl MinguoMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_minguo(&self, minguo: Minguo) -> bool {
+    pub const fn contains_minguo(&self, minguo: Minguo) -> bool {
         minguo.year() == self.year && minguo.month() == self.month
     }
 
@@ -217,11 +217,11 @@ impl MinguoMonth {
 
 impl CalendarSpan for MinguoMonth {
     fn first_solar_day(&self) -> Solar {
-        MinguoMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        MinguoMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -246,7 +246,7 @@ impl Minguo {
         Ok(Self { year, month, day })
     }
 
-    pub fn from_solar(solar: Solar) -> Self {
+    pub const fn from_solar(solar: Solar) -> Self {
         Self { year: solar.year() - EPOCH_YEAR, month: solar.month(), day: solar.day() }
     }
 
@@ -266,7 +266,7 @@ impl Minguo {
         self.day
     }
 
-    pub fn minguo_year(&self) -> MinguoYear {
+    pub const fn minguo_year(&self) -> MinguoYear {
         MinguoYear::from_year(self.year)
     }
 
@@ -335,7 +335,7 @@ impl Minguo {
 
 impl CalendarDay for Minguo {
     fn solar(&self) -> Solar {
-        Minguo::solar(self)
+        Self::solar(self)
     }
 }
 

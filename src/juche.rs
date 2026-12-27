@@ -37,11 +37,11 @@ impl JucheYear {
         self.year + EPOCH_YEAR
     }
 
-    pub fn is_leap(&self) -> bool {
+    pub const fn is_leap(&self) -> bool {
         solar_util::is_leap_year(self.solar_year())
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         if self.is_leap() { 366 } else { 365 }
     }
 
@@ -81,7 +81,7 @@ impl JucheYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_juche(&self, juche: Juche) -> bool {
+    pub const fn contains_juche(&self, juche: Juche) -> bool {
         juche.year() == self.year
     }
 
@@ -108,11 +108,11 @@ impl JucheYear {
 
 impl CalendarSpan for JucheYear {
     fn first_solar_day(&self) -> Solar {
-        JucheYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        JucheYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -161,7 +161,7 @@ impl JucheMonth {
         JucheYear::from_year(self.year).unwrap()
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         solar_util::days_of_month(self.solar_year(), self.month)
     }
 
@@ -194,7 +194,7 @@ impl JucheMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_juche(&self, juche: Juche) -> bool {
+    pub const fn contains_juche(&self, juche: Juche) -> bool {
         juche.year() == self.year && juche.month() == self.month
     }
 
@@ -221,11 +221,11 @@ impl JucheMonth {
 
 impl CalendarSpan for JucheMonth {
     fn first_solar_day(&self) -> Solar {
-        JucheMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        JucheMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -342,7 +342,7 @@ impl Juche {
 
 impl CalendarDay for Juche {
     fn solar(&self) -> Solar {
-        Juche::solar(self)
+        Self::solar(self)
     }
 }
 

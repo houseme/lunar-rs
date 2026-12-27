@@ -227,7 +227,7 @@ pub fn week_festival(month: i32, week_index: i32, week: i32) -> Option<&'static 
 }
 
 pub fn other_festivals(month: i32, day: i32) -> &'static [&'static str] {
-    OTHER_FESTIVAL_INDEX.get(&month_day_key(month, day)).map(Vec::as_slice).unwrap_or(&[])
+    OTHER_FESTIVAL_INDEX.get(&month_day_key(month, day)).map_or(&[], Vec::as_slice)
 }
 
 /// 是否公历闰年（1600 年前用儒略历规则）。

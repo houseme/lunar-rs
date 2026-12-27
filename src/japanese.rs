@@ -32,7 +32,7 @@ impl JapaneseEra {
         }
     }
 
-    const fn start_ymd(&self) -> (i32, i32, i32) {
+    const fn start_ymd(self) -> (i32, i32, i32) {
         match self {
             Self::Taisho => (1912, 7, 30),
             Self::Showa => (1926, 12, 25),
@@ -41,7 +41,7 @@ impl JapaneseEra {
         }
     }
 
-    const fn end_ymd(&self) -> Option<(i32, i32, i32)> {
+    const fn end_ymd(self) -> Option<(i32, i32, i32)> {
         match self {
             Self::Taisho => Some((1926, 12, 24)),
             Self::Showa => Some((1989, 1, 7)),
@@ -66,7 +66,7 @@ impl JapaneseEra {
         }
     }
 
-    fn max_year(&self) -> i32 {
+    const fn max_year(self) -> i32 {
         let start = self.start_ymd().0;
         match self.end_ymd() {
             Some((end, _, _)) => end - start + 1,
@@ -109,7 +109,7 @@ impl JapaneseYear {
         self.year
     }
 
-    pub fn solar_year(&self) -> i32 {
+    pub const fn solar_year(&self) -> i32 {
         self.era.start_ymd().0 + self.year - 1
     }
 
@@ -127,11 +127,11 @@ impl JapaneseYear {
             .collect()
     }
 
-    fn first_month_number(&self) -> i32 {
+    const fn first_month_number(self) -> i32 {
         if self.year == 1 { self.era.start_ymd().1 } else { 1 }
     }
 
-    fn last_month_number(&self) -> i32 {
+    fn last_month_number(self) -> i32 {
         if self.year == self.era.max_year() { self.era.end_ymd().map_or(12, |(_, month, _)| month) } else { 12 }
     }
 
@@ -190,11 +190,11 @@ impl JapaneseYear {
 
 impl CalendarSpan for JapaneseYear {
     fn first_solar_day(&self) -> Solar {
-        JapaneseYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        JapaneseYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -234,7 +234,7 @@ impl JapaneseMonth {
         self.year
     }
 
-    pub fn solar_year(&self) -> i32 {
+    pub const fn solar_year(&self) -> i32 {
         self.era.start_ymd().0 + self.year - 1
     }
 
@@ -246,11 +246,11 @@ impl JapaneseMonth {
         JapaneseYear::from_era_year(self.era, self.year).unwrap()
     }
 
-    fn first_day_number(&self) -> i32 {
+    const fn first_day_number(&self) -> i32 {
         if self.year == 1 && self.month == self.era.start_ymd().1 { self.era.start_ymd().2 } else { 1 }
     }
 
-    fn last_day_number(&self) -> i32 {
+    const fn last_day_number(&self) -> i32 {
         if self.year == self.era.max_year()
             && let Some((_, month, day)) = self.era.end_ymd()
             && self.month == month
@@ -261,7 +261,7 @@ impl JapaneseMonth {
         }
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         self.last_day_number() - self.first_day_number() + 1
     }
 
@@ -323,11 +323,11 @@ impl JapaneseMonth {
 
 impl CalendarSpan for JapaneseMonth {
     fn first_solar_day(&self) -> Solar {
-        JapaneseMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        JapaneseMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -368,7 +368,7 @@ impl Japanese {
         self.year
     }
 
-    pub fn solar_year(&self) -> i32 {
+    pub const fn solar_year(&self) -> i32 {
         self.era.start_ymd().0 + self.year - 1
     }
 
@@ -449,7 +449,7 @@ impl Japanese {
 
 impl CalendarDay for Japanese {
     fn solar(&self) -> Solar {
-        Japanese::solar(self)
+        Self::solar(self)
     }
 }
 

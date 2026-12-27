@@ -1,7 +1,7 @@
 //! Unified calendar events.
 //!
 //! This is the minimal Phase 3 event model that aggregates festivals, holidays
-//! and JieQi into a single typed read-only API.
+//! and `JieQi` into a single typed read-only API.
 
 use std::collections::{BTreeMap, HashMap};
 use std::fmt;
@@ -626,18 +626,18 @@ impl Event {
         solar: Solar,
     ) -> Self {
         Self {
-            priority: default_priority_for_kind(&kind),
+            priority: default_priority_for_kind(kind),
             source_id: None,
             is_observed: false,
-            is_primary: default_primary_for_kind(&kind),
-            tags: default_tags(&kind, &calendar_kind, &source),
+            is_primary: default_primary_for_kind(kind),
+            tags: default_tags(kind, calendar_kind, source),
             kind,
             calendar_kind,
             source,
             name: name.into(),
             solar,
             end_solar: None,
-            range_kind: default_range_kind_for_kind(&kind),
+            range_kind: default_range_kind_for_kind(kind),
             detail: None,
             detail_cache: TextCache::default(),
             source_id_cache: TextCache::default(),
@@ -654,18 +654,18 @@ impl Event {
         detail: D,
     ) -> Self {
         Self {
-            priority: default_priority_for_kind(&kind),
+            priority: default_priority_for_kind(kind),
             source_id: None,
             is_observed: false,
-            is_primary: default_primary_for_kind(&kind),
-            tags: default_tags(&kind, &calendar_kind, &source),
+            is_primary: default_primary_for_kind(kind),
+            tags: default_tags(kind, calendar_kind, source),
             kind,
             calendar_kind,
             source,
             name: name.into(),
             solar,
             end_solar: None,
-            range_kind: default_range_kind_for_kind(&kind),
+            range_kind: default_range_kind_for_kind(kind),
             detail: Some(detail.into()),
             detail_cache: TextCache::default(),
             source_id_cache: TextCache::default(),
@@ -698,7 +698,7 @@ impl Event {
             name: name.into(),
             solar,
             end_solar: None,
-            range_kind: default_range_kind_for_kind(&kind),
+            range_kind: default_range_kind_for_kind(kind),
             detail: detail.map(Into::into),
             priority,
             source_id: source_id.map(Into::into),
@@ -711,7 +711,7 @@ impl Event {
         }
     }
 
-    pub fn with_range(mut self, range_kind: EventRangeKind, end_solar: Option<Solar>) -> Self {
+    pub const fn with_range(mut self, range_kind: EventRangeKind, end_solar: Option<Solar>) -> Self {
         self.range_kind = range_kind;
         self.end_solar = end_solar;
         self
@@ -789,7 +789,7 @@ impl Event {
     pub fn tags(&self) -> &[String] {
         self.tags_cache
             .0
-            .get_or_init(|| self.tags.iter().map(|tag| tag.to_string()).collect::<Vec<_>>().into_boxed_slice())
+            .get_or_init(|| self.tags.iter().map(ToString::to_string).collect::<Vec<_>>().into_boxed_slice())
             .as_ref()
     }
 
@@ -830,40 +830,19 @@ impl Event {
     }
 
     pub const fn category_label(&self) -> &'static str {
-        match self.kind {
-            EventKind::SolarFestival => "solar_festival",
-            EventKind::SolarOtherFestival => "solar_other_festival",
-            EventKind::LunarFestival => "lunar_festival",
-            EventKind::LunarOtherFestival => "lunar_other_festival",
-            EventKind::FotoFestival => "foto_festival",
-            EventKind::FotoOtherFestival => "foto_other_festival",
-            EventKind::TaoFestival => "tao_festival",
-            EventKind::Holiday => "holiday",
-            EventKind::HolidayPeriod => "holiday_period",
-            EventKind::JieQi => "jieqi",
-        }
+        event_kind_label(self.kind)
     }
 
     pub const fn source_label(&self) -> &'static str {
-        match self.source {
-            EventSource::BuiltInFestival => "built_in_festival",
-            EventSource::BuiltInOtherFestival => "built_in_other_festival",
-            EventSource::HolidayData => "holiday_data",
-            EventSource::JieQi => "jieqi",
-        }
+        source_label(self.source)
     }
 
     pub const fn calendar_label(&self) -> &'static str {
-        match self.calendar_kind {
-            CalendarKind::Solar => "solar",
-            CalendarKind::Lunar => "lunar",
-            CalendarKind::Foto => "foto",
-            CalendarKind::Tao => "tao",
-        }
+        calendar_kind_label(self.calendar_kind)
     }
 }
 
-fn event_kind_rank(kind: &EventKind) -> u8 {
+const fn default_priority_for_kind(kind: EventKind) -> u8 {
     match kind {
         EventKind::JieQi => 10,
         EventKind::Holiday => 20,
@@ -878,7 +857,7 @@ fn event_kind_rank(kind: &EventKind) -> u8 {
     }
 }
 
-pub const fn default_range_kind_for_kind(kind: &EventKind) -> EventRangeKind {
+const fn default_range_kind_for_kind(kind: EventKind) -> EventRangeKind {
     match kind {
         EventKind::JieQi => EventRangeKind::Moment,
         EventKind::HolidayPeriod => EventRangeKind::MultiDay,
@@ -886,11 +865,7 @@ pub const fn default_range_kind_for_kind(kind: &EventKind) -> EventRangeKind {
     }
 }
 
-pub fn default_priority_for_kind(kind: &EventKind) -> u8 {
-    event_kind_rank(kind)
-}
-
-pub const fn default_primary_for_kind(kind: &EventKind) -> bool {
+const fn default_primary_for_kind(kind: EventKind) -> bool {
     matches!(
         kind,
         EventKind::JieQi
@@ -903,47 +878,27 @@ pub const fn default_primary_for_kind(kind: &EventKind) -> bool {
     )
 }
 
-fn default_tags(kind: &EventKind, calendar_kind: &CalendarKind, source: &EventSource) -> EventTags {
-    match kind {
-        EventKind::Holiday => EventTags::from([
-            calendar_kind_label(calendar_kind),
-            event_kind_label(kind),
-            source_label(source),
-            "observance",
-        ]),
-        EventKind::HolidayPeriod => EventTags::from([
-            calendar_kind_label(calendar_kind),
-            event_kind_label(kind),
-            source_label(source),
-            "observance",
-            "holiday_period",
-        ]),
-        EventKind::JieQi => EventTags::from([
-            calendar_kind_label(calendar_kind),
-            event_kind_label(kind),
-            source_label(source),
-            "seasonal",
-        ]),
+fn default_tags(kind: EventKind, calendar_kind: CalendarKind, source: EventSource) -> EventTags {
+    let calendar = calendar_kind_label(calendar_kind);
+    let category = event_kind_label(kind);
+    let source = source_label(source);
+    let family = match kind {
+        EventKind::Holiday => "observance",
+        EventKind::HolidayPeriod => {
+            return EventTags::from([calendar, category, source, "observance", "holiday_period"]);
+        }
+        EventKind::JieQi => "seasonal",
         EventKind::SolarFestival | EventKind::LunarFestival | EventKind::FotoFestival | EventKind::TaoFestival => {
-            EventTags::from([
-                calendar_kind_label(calendar_kind),
-                event_kind_label(kind),
-                source_label(source),
-                "festival",
-            ])
+            "festival"
         }
         EventKind::SolarOtherFestival | EventKind::LunarOtherFestival | EventKind::FotoOtherFestival => {
-            EventTags::from([
-                calendar_kind_label(calendar_kind),
-                event_kind_label(kind),
-                source_label(source),
-                "other_festival",
-            ])
+            "other_festival"
         }
-    }
+    };
+    EventTags::from([calendar, category, source, family])
 }
 
-const fn calendar_kind_label(calendar_kind: &CalendarKind) -> &'static str {
+const fn calendar_kind_label(calendar_kind: CalendarKind) -> &'static str {
     match calendar_kind {
         CalendarKind::Solar => "solar",
         CalendarKind::Lunar => "lunar",
@@ -952,7 +907,7 @@ const fn calendar_kind_label(calendar_kind: &CalendarKind) -> &'static str {
     }
 }
 
-const fn source_label(source: &EventSource) -> &'static str {
+const fn source_label(source: EventSource) -> &'static str {
     match source {
         EventSource::BuiltInFestival => "built_in_festival",
         EventSource::BuiltInOtherFestival => "built_in_other_festival",
@@ -961,7 +916,7 @@ const fn source_label(source: &EventSource) -> &'static str {
     }
 }
 
-const fn event_kind_label(kind: &EventKind) -> &'static str {
+const fn event_kind_label(kind: EventKind) -> &'static str {
     match kind {
         EventKind::SolarFestival => "solar_festival",
         EventKind::SolarOtherFestival => "solar_other_festival",
@@ -1002,7 +957,7 @@ pub fn sort_events(events: &mut [Event]) {
                         b.end_solar.map_or(i32::MIN, |value| value.second()),
                     ))
             })
-            .then_with(|| event_range_rank(&a.range_kind).cmp(&event_range_rank(&b.range_kind)))
+            .then_with(|| event_range_rank(a.range_kind).cmp(&event_range_rank(b.range_kind)))
             .then_with(|| a.priority.cmp(&b.priority))
             .then_with(|| a.calendar_label().cmp(b.calendar_label()))
             .then_with(|| a.name().cmp(b.name()))
@@ -1011,7 +966,7 @@ pub fn sort_events(events: &mut [Event]) {
     });
 }
 
-const fn event_range_rank(range_kind: &EventRangeKind) -> u8 {
+const fn event_range_rank(range_kind: EventRangeKind) -> u8 {
     match range_kind {
         EventRangeKind::Moment => 0,
         EventRangeKind::FullDay => 1,
@@ -1088,16 +1043,10 @@ impl EventIndex {
         .flatten()
         .min_by_key(|positions| positions.len());
 
-        match candidate_positions {
-            Some(positions) => positions
-                .iter()
-                .filter_map(|&position| {
-                    let event = &self.events[position];
-                    query.matches(event).then(|| event.clone())
-                })
-                .collect(),
-            None => self.events.iter().filter(|event| query.matches(event)).cloned().collect(),
-        }
+        let Some(positions) = candidate_positions else {
+            return self.events.iter().filter(|event| query.matches(event)).cloned().collect();
+        };
+        positions.iter().map(|&position| &self.events[position]).filter(|event| query.matches(event)).cloned().collect()
     }
 }
 
@@ -1106,7 +1055,7 @@ static EVENT_INDEX_CACHE: LazyLock<RwLock<HashMap<Solar, Arc<EventIndex>>>> =
 static EVENT_MANAGER_RULES: LazyLock<RwLock<BTreeMap<Box<str>, EventRule>>> =
     LazyLock::new(|| RwLock::new(BTreeMap::new()));
 
-pub(crate) fn clear_event_index_cache() {
+pub fn clear_event_index_cache() {
     EVENT_INDEX_CACHE.write().unwrap().clear();
 }
 
@@ -1127,7 +1076,7 @@ fn build_all_events_for_day(solar: Solar) -> Vec<Event> {
     events
 }
 
-pub(crate) fn holiday_period_events_for_day(solar: Solar) -> Vec<Event> {
+pub fn holiday_period_events_for_day(solar: Solar) -> Vec<Event> {
     let mut records = Vec::new();
     for year in [solar.year() - 1, solar.year(), solar.year() + 1] {
         records.extend(crate::holiday_util::get_holidays_by_year(year));
@@ -1181,11 +1130,11 @@ fn day_event_index(solar: Solar) -> Arc<EventIndex> {
     Arc::clone(cache.entry(solar).or_insert_with(|| Arc::clone(&index)))
 }
 
-pub(crate) fn all_events_for_day(solar: Solar) -> Vec<Event> {
+pub fn all_events_for_day(solar: Solar) -> Vec<Event> {
     day_event_index(solar).events().to_vec()
 }
 
-pub(crate) fn find_events_for_day(solar: Solar, query: &EventQuery<'_>) -> Vec<Event> {
+pub fn find_events_for_day(solar: Solar, query: &EventQuery<'_>) -> Vec<Event> {
     day_event_index(solar).filter(query)
 }
 
@@ -1464,7 +1413,7 @@ impl EventBuilder {
         self
     }
 
-    pub fn rule(&self) -> Option<&EventRule> {
+    pub const fn rule(&self) -> Option<&EventRule> {
         self.rule.as_ref()
     }
 
@@ -1495,7 +1444,7 @@ impl EventBuilder {
     }
 }
 
-fn term_name_from_index(index: usize) -> &'static str {
+const fn term_name_from_index(index: usize) -> &'static str {
     JIE_QI[index % JIE_QI.len()]
 }
 
@@ -1552,7 +1501,7 @@ fn rule_event(name: String, solar: Solar, rule: &EventRule) -> Event {
         EventKind::SolarOtherFestival,
         CalendarKind::Solar,
         EventSource::BuiltInOtherFestival,
-        name.clone(),
+        name,
         solar,
         Some(EventDetail::Rule { kind_label: rule.kind_label(), offset_days: rule.offset_days() }),
         35,
@@ -1667,17 +1616,17 @@ impl<'a> EventQuery<'a> {
         self
     }
 
-    pub fn with_name_contains(mut self, needle: &'a str) -> Self {
+    pub const fn with_name_contains(mut self, needle: &'a str) -> Self {
         self.name_contains = Some(needle);
         self
     }
 
-    pub fn with_detail_contains(mut self, needle: &'a str) -> Self {
+    pub const fn with_detail_contains(mut self, needle: &'a str) -> Self {
         self.detail_contains = Some(needle);
         self
     }
 
-    pub fn with_tag(mut self, tag: &'a str) -> Self {
+    pub const fn with_tag(mut self, tag: &'a str) -> Self {
         self.has_tag = Some(tag);
         self
     }
@@ -1872,7 +1821,7 @@ pub struct EventWeekGroup {
 }
 
 impl EventWeekGroup {
-    pub fn new(start: Solar, end: Solar, days: Vec<EventDayGroup>) -> Self {
+    pub const fn new(start: Solar, end: Solar, days: Vec<EventDayGroup>) -> Self {
         Self { start, end, days }
     }
 

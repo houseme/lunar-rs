@@ -56,46 +56,46 @@ pub trait CalendarSpan {
     }
 }
 
-pub(crate) fn point_events<T: CalendarDay>(value: &T) -> Vec<Event> {
+pub fn point_events<T: CalendarDay>(value: &T) -> Vec<Event> {
     CalendarDay::events(value)
 }
 
-pub(crate) fn point_all_events<T: CalendarDay>(value: &T) -> Vec<Event> {
+pub fn point_all_events<T: CalendarDay>(value: &T) -> Vec<Event> {
     CalendarDay::all_events(value)
 }
 
-pub(crate) fn point_find_events<T: CalendarDay>(value: &T, query: &EventQuery<'_>) -> Vec<Event> {
+pub fn point_find_events<T: CalendarDay>(value: &T, query: &EventQuery<'_>) -> Vec<Event> {
     CalendarDay::find_events(value, query)
 }
 
-pub(crate) fn point_events_until<T: CalendarDay>(value: &T, end: Solar) -> Vec<Event> {
+pub fn point_events_until<T: CalendarDay>(value: &T, end: Solar) -> Vec<Event> {
     CalendarDay::events_until(value, end)
 }
 
-pub(crate) fn point_find_events_until<T: CalendarDay>(value: &T, end: Solar, query: &EventQuery<'_>) -> Vec<Event> {
+pub fn point_find_events_until<T: CalendarDay>(value: &T, end: Solar, query: &EventQuery<'_>) -> Vec<Event> {
     CalendarDay::find_events_until(value, end, query)
 }
 
-pub(crate) fn span_contains_solar<T: CalendarSpan>(value: &T, solar: Solar) -> bool {
+pub fn span_contains_solar<T: CalendarSpan>(value: &T, solar: Solar) -> bool {
     CalendarSpan::contains_solar(value, solar)
 }
 
-pub(crate) fn span_events<T: CalendarSpan>(value: &T) -> Vec<Event> {
+pub fn span_events<T: CalendarSpan>(value: &T) -> Vec<Event> {
     CalendarSpan::events(value)
 }
 
-pub(crate) fn span_all_events<T: CalendarSpan>(value: &T) -> Vec<Event> {
+pub fn span_all_events<T: CalendarSpan>(value: &T) -> Vec<Event> {
     CalendarSpan::all_events(value)
 }
 
-pub(crate) fn span_find_events<T: CalendarSpan>(value: &T, query: &EventQuery<'_>) -> Vec<Event> {
+pub fn span_find_events<T: CalendarSpan>(value: &T, query: &EventQuery<'_>) -> Vec<Event> {
     CalendarSpan::find_events(value, query)
 }
 
-pub(crate) fn span_events_until<T: CalendarSpan>(value: &T, end: Solar) -> Vec<Event> {
+pub fn span_events_until<T: CalendarSpan>(value: &T, end: Solar) -> Vec<Event> {
     CalendarSpan::events_until(value, end)
 }
 
-pub(crate) fn span_find_events_until<T: CalendarSpan>(value: &T, end: Solar, query: &EventQuery<'_>) -> Vec<Event> {
+pub fn span_find_events_until<T: CalendarSpan>(value: &T, end: Solar, query: &EventQuery<'_>) -> Vec<Event> {
     CalendarSpan::find_events_until(value, end, query)
 }

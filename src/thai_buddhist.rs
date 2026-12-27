@@ -16,11 +16,11 @@ pub const EARLY_YEAR_OFFSET: i32 = 542;
 pub const LATE_YEAR_OFFSET: i32 = 543;
 const SUPPORTED_START: (i32, i32, i32) = (1912, 4, 1);
 
-fn thai_buddhist_year_from_solar(solar: Solar) -> i32 {
+const fn thai_buddhist_year_from_solar(solar: Solar) -> i32 {
     if solar.month() >= 4 { solar.year() + LATE_YEAR_OFFSET } else { solar.year() + EARLY_YEAR_OFFSET }
 }
 
-fn start_solar_year(thai_year: i32) -> i32 {
+const fn start_solar_year(thai_year: i32) -> i32 {
     thai_year - LATE_YEAR_OFFSET
 }
 
@@ -96,7 +96,7 @@ impl ThaiBuddhistYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_thai_buddhist(&self, thai: ThaiBuddhist) -> bool {
+    pub const fn contains_thai_buddhist(&self, thai: ThaiBuddhist) -> bool {
         thai.year() == self.year
     }
 
@@ -123,11 +123,11 @@ impl ThaiBuddhistYear {
 
 impl CalendarSpan for ThaiBuddhistYear {
     fn first_solar_day(&self) -> Solar {
-        ThaiBuddhistYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        ThaiBuddhistYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -166,7 +166,7 @@ impl ThaiBuddhistMonth {
         self.month
     }
 
-    pub fn solar_year(&self) -> i32 {
+    pub const fn solar_year(&self) -> i32 {
         if self.month >= 4 { start_solar_year(self.year) } else { start_solar_year(self.year) + 1 }
     }
 
@@ -174,7 +174,7 @@ impl ThaiBuddhistMonth {
         ThaiBuddhistYear::from_year(self.year).unwrap()
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         solar_util::days_of_month(self.solar_year(), self.month)
     }
 
@@ -207,7 +207,7 @@ impl ThaiBuddhistMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_thai_buddhist(&self, thai: ThaiBuddhist) -> bool {
+    pub const fn contains_thai_buddhist(&self, thai: ThaiBuddhist) -> bool {
         thai.year() == self.year && thai.month() == self.month
     }
 
@@ -234,11 +234,11 @@ impl ThaiBuddhistMonth {
 
 impl CalendarSpan for ThaiBuddhistMonth {
     fn first_solar_day(&self) -> Solar {
-        ThaiBuddhistMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        ThaiBuddhistMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -282,7 +282,7 @@ impl ThaiBuddhist {
         self.day
     }
 
-    pub fn solar_year(&self) -> i32 {
+    pub const fn solar_year(&self) -> i32 {
         if self.month >= 4 { start_solar_year(self.year) } else { start_solar_year(self.year) + 1 }
     }
 
@@ -355,7 +355,7 @@ impl ThaiBuddhist {
 
 impl CalendarDay for ThaiBuddhist {
     fn solar(&self) -> Solar {
-        ThaiBuddhist::solar(self)
+        Self::solar(self)
     }
 }
 

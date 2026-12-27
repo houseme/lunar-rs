@@ -37,11 +37,11 @@ impl DangiYear {
         self.year - YEAR_OFFSET
     }
 
-    pub fn is_leap(&self) -> bool {
+    pub const fn is_leap(&self) -> bool {
         solar_util::is_leap_year(self.solar_year())
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         if self.is_leap() { 366 } else { 365 }
     }
 
@@ -81,7 +81,7 @@ impl DangiYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_dangi(&self, dangi: Dangi) -> bool {
+    pub const fn contains_dangi(&self, dangi: Dangi) -> bool {
         dangi.year() == self.year
     }
 
@@ -108,11 +108,11 @@ impl DangiYear {
 
 impl CalendarSpan for DangiYear {
     fn first_solar_day(&self) -> Solar {
-        DangiYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        DangiYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -161,7 +161,7 @@ impl DangiMonth {
         DangiYear::from_year(self.year).unwrap()
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         solar_util::days_of_month(self.solar_year(), self.month)
     }
 
@@ -194,7 +194,7 @@ impl DangiMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_dangi(&self, dangi: Dangi) -> bool {
+    pub const fn contains_dangi(&self, dangi: Dangi) -> bool {
         dangi.year() == self.year && dangi.month() == self.month
     }
 
@@ -221,11 +221,11 @@ impl DangiMonth {
 
 impl CalendarSpan for DangiMonth {
     fn first_solar_day(&self) -> Solar {
-        DangiMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        DangiMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -342,7 +342,7 @@ impl Dangi {
 
 impl CalendarDay for Dangi {
     fn solar(&self) -> Solar {
-        Dangi::solar(self)
+        Self::solar(self)
     }
 }
 

@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
 use lunar_rs::Solar;
-use lunar_rs::differential_support::{solar_snapshot, solar_snapshot_keys, PROTOCOL_VERSION};
+use lunar_rs::differential_support::{PROTOCOL_VERSION, solar_snapshot, solar_snapshot_keys};
 
 #[test]
 fn solar_snapshot_protocol_is_stable() {
@@ -33,10 +33,7 @@ fn solar_snapshot_protocol_is_stable() {
 #[test]
 fn solar_snapshot_covers_festival_and_leap_month_cases() {
     let by_key = |solar: Solar| -> HashMap<&'static str, String> {
-        solar_snapshot(solar)
-            .into_iter()
-            .map(|entry| (entry.key, entry.value.as_str().to_string()))
-            .collect()
+        solar_snapshot(solar).into_iter().map(|entry| (entry.key, entry.value.as_str().to_string())).collect()
     };
 
     let spring = by_key(Solar::from_ymd_hms(2019, 2, 5, 0, 0, 0).unwrap());

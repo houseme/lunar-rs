@@ -16,8 +16,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use lunar_rs::differential_support::{solar_snapshot, solar_snapshot_keys, PROTOCOL_VERSION, Scope};
 use lunar_rs::Solar;
+use lunar_rs::differential_support::{PROTOCOL_VERSION, Scope, solar_snapshot, solar_snapshot_keys};
 
 use crate::common::norm;
 
@@ -122,11 +122,7 @@ fn assert_protocol_shape(reference: &HashMap<String, String>) {
         Some(PROTOCOL_VERSION),
         "reference protocol version mismatch"
     );
-    assert_eq!(
-        reference.get("calendar").map(String::as_str),
-        Some("solar"),
-        "reference calendar kind mismatch"
-    );
+    assert_eq!(reference.get("calendar").map(String::as_str), Some("solar"), "reference calendar kind mismatch");
 }
 
 fn normalize_lunar_compat(value: &str) -> String {
@@ -169,10 +165,7 @@ fn diff_reference_sample_matrix() {
             // lunar-javascript's default sect) keeps on the current day while
             // tyme4rs rolls it to the next day. The two libraries' formulas are
             // otherwise identical; this is a sect流派 difference, not a defect.
-            if reference_flavor == ReferenceFlavor::Tyme4rs
-                && hour == 23
-                && entry.key == "lunar_hour_twelve_star"
-            {
+            if reference_flavor == ReferenceFlavor::Tyme4rs && hour == 23 && entry.key == "lunar_hour_twelve_star" {
                 continue;
             }
             let reference_value = reference.get(entry.key).map(String::as_str).unwrap_or("");

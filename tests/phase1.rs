@@ -1,6 +1,17 @@
 use lunar_rs::holiday_util;
 
 #[test]
+fn holiday_queries_keep_chronological_order_across_years() {
+    let holidays = holiday_util::get_holidays_by_target_ymd(2002, 1, 1);
+    let days: Vec<_> = holidays.iter().map(lunar_rs::Holiday::day).collect();
+    assert_eq!(days, ["2001-12-29", "2001-12-30", "2002-01-01", "2002-01-02", "2002-01-03"]);
+    assert!(holidays.iter().all(|holiday| holiday.target() == "2002-01-01"));
+    let december = holiday_util::get_holidays("2001-12");
+    assert_eq!(december.iter().map(lunar_rs::Holiday::day).collect::<Vec<_>>(), &days[..2]);
+    assert!(holiday_util::get_holidays_by_target_ymd(2001, 1, 1).is_empty());
+}
+
+#[test]
 fn holiday_override_api_accepts_current_snapshot() {
     let names = holiday_util::holiday_names();
     let data = holiday_util::holiday_data();

@@ -47,11 +47,11 @@ impl HijriYear {
         self.year
     }
 
-    pub fn is_leap(&self) -> bool {
+    pub const fn is_leap(&self) -> bool {
         Hijri::is_leap_year_for(self.year)
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         Hijri::days_in_year(self.year)
     }
 
@@ -84,7 +84,7 @@ impl HijriYear {
         (1..=12).map(|month| HijriMonth::from_ym(self.year, month).unwrap()).collect()
     }
 
-    pub fn next(&self, years: i32) -> Self {
+    pub const fn next(&self, years: i32) -> Self {
         Self::from_year(self.year + years)
     }
 
@@ -92,7 +92,7 @@ impl HijriYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_hijri(&self, hijri: Hijri) -> bool {
+    pub const fn contains_hijri(&self, hijri: Hijri) -> bool {
         hijri.year() == self.year
     }
 
@@ -119,11 +119,11 @@ impl HijriYear {
 
 impl CalendarSpan for HijriYear {
     fn first_solar_day(&self) -> Solar {
-        HijriYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        HijriYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -156,15 +156,15 @@ impl HijriMonth {
         self.month
     }
 
-    pub fn month_name(&self) -> &'static str {
+    pub const fn month_name(&self) -> &'static str {
         MONTH_NAMES[(self.month - 1) as usize]
     }
 
-    pub fn hijri_year(&self) -> HijriYear {
+    pub const fn hijri_year(&self) -> HijriYear {
         HijriYear::from_year(self.year)
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         Hijri::days_in_month(self.year, self.month)
     }
 
@@ -188,7 +188,7 @@ impl HijriMonth {
         (1..=self.day_count()).map(|day| Hijri::from_ymd(self.year, self.month, day).unwrap()).collect()
     }
 
-    pub fn next(&self, months: i32) -> Self {
+    pub const fn next(&self, months: i32) -> Self {
         let month_index = self.year * 12 + (self.month - 1) + months;
         let year = month_index.div_euclid(12);
         let month = month_index.rem_euclid(12) + 1;
@@ -199,7 +199,7 @@ impl HijriMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_hijri(&self, hijri: Hijri) -> bool {
+    pub const fn contains_hijri(&self, hijri: Hijri) -> bool {
         hijri.year() == self.year && hijri.month() == self.month
     }
 
@@ -226,11 +226,11 @@ impl HijriMonth {
 
 impl CalendarSpan for HijriMonth {
     fn first_solar_day(&self) -> Solar {
-        HijriMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        HijriMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -302,7 +302,7 @@ impl Hijri {
         self.day
     }
 
-    pub fn hijri_year(&self) -> HijriYear {
+    pub const fn hijri_year(&self) -> HijriYear {
         HijriYear::from_year(self.year)
     }
 
@@ -310,19 +310,19 @@ impl Hijri {
         HijriMonth::from_ym(self.year, self.month).unwrap()
     }
 
-    pub fn month_name(&self) -> &'static str {
+    pub const fn month_name(&self) -> &'static str {
         MONTH_NAMES[(self.month - 1) as usize]
     }
 
-    pub fn is_leap_year(&self) -> bool {
+    pub const fn is_leap_year(&self) -> bool {
         Self::is_leap_year_for(self.year)
     }
 
-    pub fn day_count_of_year(&self) -> i32 {
+    pub const fn day_count_of_year(&self) -> i32 {
         Self::days_in_year(self.year)
     }
 
-    pub fn day_count_of_month(&self) -> i32 {
+    pub const fn day_count_of_month(&self) -> i32 {
         Self::days_in_month(self.year, self.month)
     }
 
@@ -384,15 +384,15 @@ impl Hijri {
         point_find_events_until(self, end, query)
     }
 
-    fn is_leap_year_for(year: i32) -> bool {
+    const fn is_leap_year_for(year: i32) -> bool {
         matches!((year - 1).rem_euclid(30) + 1, 2 | 5 | 7 | 10 | 13 | 16 | 18 | 21 | 24 | 26 | 29)
     }
 
-    fn days_in_year(year: i32) -> i32 {
+    const fn days_in_year(year: i32) -> i32 {
         if Self::is_leap_year_for(year) { 355 } else { 354 }
     }
 
-    fn days_in_month(year: i32, month: i32) -> i32 {
+    const fn days_in_month(year: i32, month: i32) -> i32 {
         let mut days = if month % 2 == 1 { 30 } else { 29 };
         if month == 12 && Self::is_leap_year_for(year) {
             days += 1;
@@ -403,7 +403,7 @@ impl Hijri {
 
 impl CalendarDay for Hijri {
     fn solar(&self) -> Solar {
-        Hijri::solar(self)
+        Self::solar(self)
     }
 }
 

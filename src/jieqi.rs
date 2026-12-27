@@ -45,8 +45,8 @@ impl JieQi {
     }
 
     #[inline]
-    pub fn name(&self) -> &str {
-        &self.name
+    pub const fn name(&self) -> &str {
+        self.name
     }
 
     pub fn get_name(&self) -> String {
@@ -78,35 +78,35 @@ impl JieQi {
         self.julian_day()
     }
 
-    pub fn cursory_julian_day(&self) -> f64 {
+    pub const fn cursory_julian_day(&self) -> f64 {
         self.cursory_julian_day
     }
 
-    pub fn get_cursory_julian_day(&self) -> f64 {
+    pub const fn get_cursory_julian_day(&self) -> f64 {
         self.cursory_julian_day()
     }
 
-    pub fn year(&self) -> i32 {
+    pub const fn year(&self) -> i32 {
         self.year
     }
 
-    pub fn get_year(&self) -> i32 {
+    pub const fn get_year(&self) -> i32 {
         self.year()
     }
 
-    pub fn index(&self) -> usize {
+    pub const fn index(&self) -> usize {
         self.index
     }
 
-    pub fn get_index(&self) -> usize {
+    pub const fn get_index(&self) -> usize {
         self.index()
     }
 
-    pub fn is_jie(&self) -> bool {
+    pub const fn is_jie(&self) -> bool {
         self.index() % 2 == 1
     }
 
-    pub fn is_qi(&self) -> bool {
+    pub const fn is_qi(&self) -> bool {
         self.index() % 2 == 0
     }
 
@@ -161,11 +161,7 @@ impl PartialEq for JieQi {
 impl Eq for JieQi {}
 
 fn cursory_julian_day(year: i32, index: usize) -> f64 {
-    let jd = (f64::from(year - 2000) * 365.2422 + 180.0).floor();
-    let mut w = ((jd - 355.0 + 183.0) / 365.2422).floor().mul_add(365.2422, 355.0);
-    if shou_xing::calc_qi(w) > jd {
-        w -= 365.2422;
-    }
+    let w = shou_xing::winter_solstice_estimate(year);
     shou_xing::calc_qi(15.2184f64.mul_add(index as f64, w))
 }
 
@@ -177,6 +173,6 @@ fn term_index(name: &str) -> usize {
     JIE_QI.iter().position(|value| *value == name).unwrap_or(0)
 }
 
-fn term_year_from_solar(solar: Solar, index: usize) -> i32 {
+const fn term_year_from_solar(solar: Solar, index: usize) -> i32 {
     if index == 0 && solar.month() == 12 { solar.year() + 1 } else { solar.year() }
 }

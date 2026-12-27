@@ -17,7 +17,7 @@ impl LiuYue {
         self.index
     }
 
-    pub fn month_in_chinese(&self) -> &'static str {
+    pub const fn month_in_chinese(&self) -> &'static str {
         lunar_util::tables::MONTH[(self.index + 1) as usize]
     }
 

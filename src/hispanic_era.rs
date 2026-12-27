@@ -37,11 +37,11 @@ impl HispanicEraYear {
         self.year - YEAR_OFFSET
     }
 
-    pub fn is_leap(&self) -> bool {
+    pub const fn is_leap(&self) -> bool {
         solar_util::is_leap_year(self.solar_year())
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         if self.is_leap() { 366 } else { 365 }
     }
 
@@ -81,7 +81,7 @@ impl HispanicEraYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_hispanic_era(&self, era: HispanicEra) -> bool {
+    pub const fn contains_hispanic_era(&self, era: HispanicEra) -> bool {
         era.year() == self.year
     }
 
@@ -108,11 +108,11 @@ impl HispanicEraYear {
 
 impl CalendarSpan for HispanicEraYear {
     fn first_solar_day(&self) -> Solar {
-        HispanicEraYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        HispanicEraYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -161,7 +161,7 @@ impl HispanicEraMonth {
         HispanicEraYear::from_year(self.year).unwrap()
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         solar_util::days_of_month(self.solar_year(), self.month)
     }
 
@@ -194,7 +194,7 @@ impl HispanicEraMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_hispanic_era(&self, era: HispanicEra) -> bool {
+    pub const fn contains_hispanic_era(&self, era: HispanicEra) -> bool {
         era.year() == self.year && era.month() == self.month
     }
 
@@ -221,11 +221,11 @@ impl HispanicEraMonth {
 
 impl CalendarSpan for HispanicEraMonth {
     fn first_solar_day(&self) -> Solar {
-        HispanicEraMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        HispanicEraMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -342,7 +342,7 @@ impl HispanicEra {
 
 impl CalendarDay for HispanicEra {
     fn solar(&self) -> Solar {
-        HispanicEra::solar(self)
+        Self::solar(self)
     }
 }
 

@@ -34,11 +34,11 @@ impl ThaiSolarYear {
         self.year - YEAR_OFFSET
     }
 
-    pub fn is_leap(&self) -> bool {
+    pub const fn is_leap(&self) -> bool {
         solar_util::is_leap_year(self.solar_year())
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         if self.is_leap() { 366 } else { 365 }
     }
 
@@ -70,7 +70,7 @@ impl ThaiSolarYear {
         self.last_day().solar()
     }
 
-    pub fn next(&self, years: i32) -> Self {
+    pub const fn next(&self, years: i32) -> Self {
         Self::from_year(self.year + years)
     }
 
@@ -78,7 +78,7 @@ impl ThaiSolarYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_thai_solar(&self, thai: ThaiSolar) -> bool {
+    pub const fn contains_thai_solar(&self, thai: ThaiSolar) -> bool {
         thai.year() == self.year
     }
 
@@ -105,11 +105,11 @@ impl ThaiSolarYear {
 
 impl CalendarSpan for ThaiSolarYear {
     fn first_solar_day(&self) -> Solar {
-        ThaiSolarYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        ThaiSolarYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -153,11 +153,11 @@ impl ThaiSolarMonth {
         self.month
     }
 
-    pub fn thai_solar_year(&self) -> ThaiSolarYear {
+    pub const fn thai_solar_year(&self) -> ThaiSolarYear {
         ThaiSolarYear::from_year(self.year)
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         solar_util::days_of_month(self.solar_year(), self.month)
     }
 
@@ -181,7 +181,7 @@ impl ThaiSolarMonth {
         (1..=self.day_count()).map(|day| ThaiSolar::from_ymd(self.year, self.month, day).unwrap()).collect()
     }
 
-    pub fn next(&self, months: i32) -> Self {
+    pub const fn next(&self, months: i32) -> Self {
         let (year, month) = next_ym(self.year, self.month, months);
         Self { year, month }
     }
@@ -190,7 +190,7 @@ impl ThaiSolarMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_thai_solar(&self, thai: ThaiSolar) -> bool {
+    pub const fn contains_thai_solar(&self, thai: ThaiSolar) -> bool {
         thai.year() == self.year && thai.month() == self.month
     }
 
@@ -217,11 +217,11 @@ impl ThaiSolarMonth {
 
 impl CalendarSpan for ThaiSolarMonth {
     fn first_solar_day(&self) -> Solar {
-        ThaiSolarMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        ThaiSolarMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -245,7 +245,7 @@ impl ThaiSolar {
         Ok(Self { year, month, day })
     }
 
-    pub fn from_solar(solar: Solar) -> Self {
+    pub const fn from_solar(solar: Solar) -> Self {
         Self { year: solar.year() + YEAR_OFFSET, month: solar.month(), day: solar.day() }
     }
 
@@ -265,7 +265,7 @@ impl ThaiSolar {
         self.day
     }
 
-    pub fn thai_solar_year(&self) -> ThaiSolarYear {
+    pub const fn thai_solar_year(&self) -> ThaiSolarYear {
         ThaiSolarYear::from_year(self.year)
     }
 
@@ -334,7 +334,7 @@ impl ThaiSolar {
 
 impl CalendarDay for ThaiSolar {
     fn solar(&self) -> Solar {
-        ThaiSolar::solar(self)
+        Self::solar(self)
     }
 }
 

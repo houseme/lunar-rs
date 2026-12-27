@@ -15,7 +15,7 @@ use crate::{LunarError, Solar};
 pub const YEAR_OFFSET: i32 = 630;
 const FIRST_SUPPORTED_SOLAR: (i32, i32, i32) = (631, 3, 21);
 
-fn start_solar_year(fasli_year: i32) -> i32 {
+const fn start_solar_year(fasli_year: i32) -> i32 {
     fasli_year + YEAR_OFFSET
 }
 
@@ -23,7 +23,7 @@ fn year_start_solar(fasli_year: i32) -> Solar {
     Solar::from_ymd(start_solar_year(fasli_year), 3, 21).unwrap()
 }
 
-fn month_lengths(fasli_year: i32) -> [i32; 13] {
+const fn month_lengths(fasli_year: i32) -> [i32; 13] {
     let intercalary = if solar_util::is_leap_year(start_solar_year(fasli_year) + 1) { 6 } else { 5 };
     [30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, intercalary]
 }
@@ -59,7 +59,7 @@ impl FasliYear {
         month_lengths(self.year).iter().sum()
     }
 
-    pub fn is_leap(&self) -> bool {
+    pub const fn is_leap(&self) -> bool {
         month_lengths(self.year)[12] == 6
     }
 
@@ -99,7 +99,7 @@ impl FasliYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_fasli(&self, fasli: Fasli) -> bool {
+    pub const fn contains_fasli(&self, fasli: Fasli) -> bool {
         fasli.year() == self.year
     }
 
@@ -126,11 +126,11 @@ impl FasliYear {
 
 impl CalendarSpan for FasliYear {
     fn first_solar_day(&self) -> Solar {
-        FasliYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        FasliYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -177,7 +177,7 @@ impl FasliMonth {
         FasliYear::from_year(self.year).unwrap()
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         month_lengths(self.year)[(self.month - 1) as usize]
     }
 
@@ -212,7 +212,7 @@ impl FasliMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_fasli(&self, fasli: Fasli) -> bool {
+    pub const fn contains_fasli(&self, fasli: Fasli) -> bool {
         fasli.year() == self.year && fasli.month() == self.month
     }
 
@@ -239,11 +239,11 @@ impl FasliMonth {
 
 impl CalendarSpan for FasliMonth {
     fn first_solar_day(&self) -> Solar {
-        FasliMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        FasliMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -285,13 +285,11 @@ impl Fasli {
         let start = Solar::from_ymd(start_year, 3, 21).unwrap();
         let mut day_offset = solar.subtract(&start);
         let lengths = month_lengths(fasli_year);
-        let mut month = 1;
-        for len in lengths {
+        for (month, len) in (1..).zip(lengths) {
             if day_offset < len {
                 return Ok(Self { year: fasli_year, month, day: day_offset + 1 });
             }
             day_offset -= len;
-            month += 1;
         }
 
         Err(LunarError::Parse(format!("unsupported fasli date: {}", solar.to_ymd())))
@@ -385,7 +383,7 @@ impl Fasli {
 
 impl CalendarDay for Fasli {
     fn solar(&self) -> Solar {
-        Fasli::solar(self)
+        Self::solar(self)
     }
 }
 

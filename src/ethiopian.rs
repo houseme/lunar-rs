@@ -17,15 +17,15 @@ const ANCHOR_SOLAR_MONTH: i32 = 9;
 const ANCHOR_SOLAR_DAY: i32 = 11;
 const CYCLE_DAYS: i32 = 1461;
 
-fn is_leap_year(year: i32) -> bool {
+const fn is_leap_year(year: i32) -> bool {
     year.rem_euclid(4) == 3
 }
 
-fn days_in_year(year: i32) -> i32 {
+const fn days_in_year(year: i32) -> i32 {
     if is_leap_year(year) { 366 } else { 365 }
 }
 
-fn days_in_month(year: i32, month: i32) -> i32 {
+const fn days_in_month(year: i32, month: i32) -> i32 {
     match month {
         1..=12 => 30,
         13 => {
@@ -61,11 +61,11 @@ impl EthiopianYear {
         self.year
     }
 
-    pub fn is_leap(&self) -> bool {
+    pub const fn is_leap(&self) -> bool {
         is_leap_year(self.year)
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         days_in_year(self.year)
     }
 
@@ -105,7 +105,7 @@ impl EthiopianYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_ethiopian(&self, ethiopian: Ethiopian) -> bool {
+    pub const fn contains_ethiopian(&self, ethiopian: Ethiopian) -> bool {
         ethiopian.year() == self.year
     }
 
@@ -132,11 +132,11 @@ impl EthiopianYear {
 
 impl CalendarSpan for EthiopianYear {
     fn first_solar_day(&self) -> Solar {
-        EthiopianYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        EthiopianYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -174,7 +174,7 @@ impl EthiopianMonth {
         EthiopianYear::from_year(self.year).unwrap()
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         days_in_month(self.year, self.month)
     }
 
@@ -209,7 +209,7 @@ impl EthiopianMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_ethiopian(&self, ethiopian: Ethiopian) -> bool {
+    pub const fn contains_ethiopian(&self, ethiopian: Ethiopian) -> bool {
         ethiopian.year() == self.year && ethiopian.month() == self.month
     }
 
@@ -236,11 +236,11 @@ impl EthiopianMonth {
 
 impl CalendarSpan for EthiopianMonth {
     fn first_solar_day(&self) -> Solar {
-        EthiopianMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        EthiopianMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -391,7 +391,7 @@ impl Ethiopian {
 
 impl CalendarDay for Ethiopian {
     fn solar(&self) -> Solar {
-        Ethiopian::solar(self)
+        Self::solar(self)
     }
 }
 

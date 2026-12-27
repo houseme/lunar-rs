@@ -54,13 +54,13 @@ impl NineStar {
     pub const fn wu_xing(&self) -> &'static str {
         WU_XING[self.index as usize]
     }
-    pub fn element(&self) -> Element {
+    pub const fn element(&self) -> Element {
         Element::new(self.wu_xing())
     }
     pub const fn position(&self) -> &'static str {
         POSITION[self.index as usize]
     }
-    pub fn position_direction(&self) -> Direction {
+    pub const fn position_direction(&self) -> Direction {
         Direction::new(self.position())
     }
     pub fn position_desc(&self) -> &'static str {

@@ -45,7 +45,7 @@ impl LunarWeek {
         WEEK_UNIT_NAMES[self.index]
     }
 
-    pub fn week_unit(&self) -> Option<WeekUnit> {
+    pub const fn week_unit(&self) -> Option<WeekUnit> {
         WeekUnit::from_ym(self.year, self.month, self.index, self.start)
     }
 

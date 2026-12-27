@@ -3,9 +3,9 @@
 //! These helpers define the stable snapshot protocol used by
 //! `tests/differential.rs` and the sample reference driver binary.
 //!
-//! The protocol is defined **once**, as the [`FIELDS`] table: each entry gives a
+//! The protocol is defined **once**, as the `FIELDS` table: each entry gives a
 //! key, a comparison [`Scope`], and a `derive` closure that reads precomputed
-//! values from [`Ctx`]. [`solar_snapshot`] and [`solar_snapshot_keys`] are both
+//! values from `Ctx`. [`solar_snapshot`] and [`solar_snapshot_keys`] are both
 //! derived from that single table, so the key list, the emitted values, and the
 //! test expectations can never drift apart.
 
@@ -13,7 +13,7 @@ use std::fmt::Write as _;
 use std::io;
 use std::sync::Arc;
 
-use crate::{Holiday, Lunar, LunarMonth, LunarYear, NineStar, Solar, SolarFestival, LunarFestival};
+use crate::{Holiday, Lunar, LunarFestival, LunarMonth, LunarYear, NineStar, Solar, SolarFestival};
 
 /// Snapshot protocol version for differential-testing tooling.
 pub const PROTOCOL_VERSION: &str = "8";
@@ -45,9 +45,9 @@ impl Val {
     /// The value text, for comparison against the reference output.
     pub fn as_str(&self) -> &str {
         match self {
-            Val::Empty => "",
-            Val::Str(s) => s,
-            Val::Owned(s) => s,
+            Self::Empty => "",
+            Self::Str(s) => s,
+            Self::Owned(s) => s,
         }
     }
 }
@@ -64,7 +64,7 @@ pub struct SnapshotEntry {
 ///
 /// The expensive lookups (`get_festival`, `get_legal_holiday`, `get_lunar_month`,
 /// `get_lunar_hour`, `LunarYear::from_year`) happen exactly once here; every field
-/// in [`FIELDS`] reads from this struct instead of re-querying.
+/// in `FIELDS` reads from this struct instead of re-querying.
 struct Ctx {
     solar: Solar,
     lunar: Lunar,
@@ -77,7 +77,7 @@ struct Ctx {
 }
 
 impl Ctx {
-    fn new(solar: Solar) -> Ctx {
+    fn new(solar: Solar) -> Self {
         let lunar = solar.lunar();
         let lunar_year = LunarYear::from_year(lunar.get_year());
         let lunar_month = lunar.get_lunar_month();
@@ -85,16 +85,7 @@ impl Ctx {
         let solar_festival = solar.get_festival();
         let lunar_festival = lunar.get_festival();
         let legal_holiday = solar.get_legal_holiday();
-        Ctx {
-            solar,
-            lunar,
-            lunar_year,
-            lunar_month,
-            lunar_hour,
-            solar_festival,
-            lunar_festival,
-            legal_holiday,
-        }
+        Self { solar, lunar, lunar_year, lunar_month, lunar_hour, solar_festival, lunar_festival, legal_holiday }
     }
 }
 
@@ -128,7 +119,7 @@ static FIELDS: &[Field] = &[
     Field {
         key: "solar_festival",
         scope: Scope::Both,
-        derive: |c| c.solar_festival.as_ref().map_or(Val::Empty, |f| Val::Owned(f.get_name().to_string())),
+        derive: |c| c.solar_festival.as_ref().map_or(Val::Empty, |f| Val::Owned(f.get_name())),
     },
     Field {
         key: "solar_festival_index",
@@ -138,7 +129,7 @@ static FIELDS: &[Field] = &[
     Field {
         key: "lunar_festival",
         scope: Scope::Both,
-        derive: |c| c.lunar_festival.as_ref().map_or(Val::Empty, |f| Val::Owned(f.get_name().to_string())),
+        derive: |c| c.lunar_festival.as_ref().map_or(Val::Empty, |f| Val::Owned(f.get_name())),
     },
     Field {
         key: "lunar_festival_index",
@@ -152,7 +143,7 @@ static FIELDS: &[Field] = &[
     Field {
         key: "legal_holiday",
         scope: Scope::Both,
-        derive: |c| c.legal_holiday.as_ref().map_or(Val::Empty, |h| Val::Owned(h.get_name().to_string())),
+        derive: |c| c.legal_holiday.as_ref().map_or(Val::Empty, |h| Val::Owned(h.get_name())),
     },
     Field {
         key: "legal_holiday_work",
@@ -169,11 +160,7 @@ static FIELDS: &[Field] = &[
         scope: Scope::LocalOnly,
         derive: |c| c.solar.get_phenology_day().map_or(Val::Empty, |d| Val::Owned(d.to_string())),
     },
-    Field {
-        key: "phase_day",
-        scope: Scope::LocalOnly,
-        derive: |c| Val::Owned(c.solar.get_phase_day().to_string()),
-    },
+    Field { key: "phase_day", scope: Scope::LocalOnly, derive: |c| Val::Owned(c.solar.get_phase_day().to_string()) },
     Field {
         key: "nine_day",
         scope: Scope::LocalOnly,
@@ -218,11 +205,7 @@ static FIELDS: &[Field] = &[
         scope: Scope::Both,
         derive: |c| Val::Str(c.lunar_year.get_jupiter_direction().name()),
     },
-    Field {
-        key: "lunar_year_twenty",
-        scope: Scope::Both,
-        derive: |c| Val::Str(c.lunar_year.get_twenty().name()),
-    },
+    Field { key: "lunar_year_twenty", scope: Scope::Both, derive: |c| Val::Str(c.lunar_year.get_twenty().name()) },
     Field {
         key: "lunar_year_nine_star",
         scope: Scope::Both,
@@ -271,13 +254,14 @@ static FIELDS: &[Field] = &[
     Field {
         key: "lunar_month_fetus",
         scope: Scope::Both,
-        derive: |c| c.lunar_month.as_ref().and_then(|m| m.get_fetus()).map_or(Val::Empty, |f| Val::Owned(f.name().to_string())),
+        derive: |c| {
+            c.lunar_month
+                .as_ref()
+                .and_then(LunarMonth::get_fetus)
+                .map_or(Val::Empty, |f| Val::Owned(f.name().to_string()))
+        },
     },
-    Field {
-        key: "lunar_hour_name",
-        scope: Scope::Both,
-        derive: |c| Val::Owned(c.lunar_hour.get_name()),
-    },
+    Field { key: "lunar_hour_name", scope: Scope::Both, derive: |c| Val::Owned(c.lunar_hour.get_name()) },
     Field {
         key: "lunar_hour_index_in_day",
         scope: Scope::Both,
@@ -298,21 +282,9 @@ static FIELDS: &[Field] = &[
         scope: Scope::Both,
         derive: |c| Val::Owned(nine_star_str(c.lunar_hour.get_nine_star())),
     },
-    Field {
-        key: "lunar_six_star",
-        scope: Scope::LocalOnly,
-        derive: |c| Val::Str(c.lunar.get_six_star().name()),
-    },
-    Field {
-        key: "lunar_minor_ren",
-        scope: Scope::LocalOnly,
-        derive: |c| Val::Str(c.lunar.get_minor_ren().name()),
-    },
-    Field {
-        key: "lunar_twelve_star",
-        scope: Scope::LocalOnly,
-        derive: |c| Val::Str(c.lunar.get_twelve_star().name()),
-    },
+    Field { key: "lunar_six_star", scope: Scope::LocalOnly, derive: |c| Val::Str(c.lunar.get_six_star().name()) },
+    Field { key: "lunar_minor_ren", scope: Scope::LocalOnly, derive: |c| Val::Str(c.lunar.get_minor_ren().name()) },
+    Field { key: "lunar_twelve_star", scope: Scope::LocalOnly, derive: |c| Val::Str(c.lunar.get_twelve_star().name()) },
     Field {
         key: "lunar_twenty_eight_star",
         scope: Scope::LocalOnly,
@@ -330,15 +302,11 @@ pub fn solar_snapshot(solar: Solar) -> Vec<SnapshotEntry> {
     let ctx = Ctx::new(solar);
     FIELDS
         .iter()
-        .map(|field| SnapshotEntry {
-            key: field.key,
-            scope: field.scope,
-            value: (field.derive)(&ctx),
-        })
+        .map(|field| SnapshotEntry { key: field.key, scope: field.scope, value: (field.derive)(&ctx) })
         .collect()
 }
 
-/// The stable, ordered key names emitted by the snapshot, derived from [`FIELDS`].
+/// The stable, ordered key names emitted by the snapshot, derived from `FIELDS`.
 pub fn solar_snapshot_keys() -> impl Iterator<Item = &'static str> {
     FIELDS.iter().map(|field| field.key)
 }

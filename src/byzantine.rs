@@ -18,11 +18,11 @@ use crate::{LunarError, Solar};
 pub const EARLY_YEAR_OFFSET: i32 = 5508;
 pub const LATE_YEAR_OFFSET: i32 = 5509;
 
-fn byzantine_year_from_solar(solar: Solar) -> i32 {
+const fn byzantine_year_from_solar(solar: Solar) -> i32 {
     if solar.month() >= 9 { solar.year() + LATE_YEAR_OFFSET } else { solar.year() + EARLY_YEAR_OFFSET }
 }
 
-fn start_solar_year(byzantine_year: i32) -> i32 {
+const fn start_solar_year(byzantine_year: i32) -> i32 {
     byzantine_year - LATE_YEAR_OFFSET
 }
 
@@ -95,7 +95,7 @@ impl ByzantineYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_byzantine(&self, byzantine: Byzantine) -> bool {
+    pub const fn contains_byzantine(&self, byzantine: Byzantine) -> bool {
         byzantine.year() == self.year
     }
 
@@ -122,11 +122,11 @@ impl ByzantineYear {
 
 impl CalendarSpan for ByzantineYear {
     fn first_solar_day(&self) -> Solar {
-        ByzantineYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        ByzantineYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -165,7 +165,7 @@ impl ByzantineMonth {
         self.month
     }
 
-    pub fn solar_year(&self) -> i32 {
+    pub const fn solar_year(&self) -> i32 {
         if self.month >= 9 { start_solar_year(self.year) } else { start_solar_year(self.year) + 1 }
     }
 
@@ -173,7 +173,7 @@ impl ByzantineMonth {
         ByzantineYear::from_year(self.year).unwrap()
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         solar_util::days_of_month(self.solar_year(), self.month)
     }
 
@@ -206,7 +206,7 @@ impl ByzantineMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_byzantine(&self, byzantine: Byzantine) -> bool {
+    pub const fn contains_byzantine(&self, byzantine: Byzantine) -> bool {
         byzantine.year() == self.year && byzantine.month() == self.month
     }
 
@@ -233,11 +233,11 @@ impl ByzantineMonth {
 
 impl CalendarSpan for ByzantineMonth {
     fn first_solar_day(&self) -> Solar {
-        ByzantineMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        ByzantineMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -262,7 +262,7 @@ impl Byzantine {
         Ok(Self { year, month, day })
     }
 
-    pub fn from_solar(solar: Solar) -> Self {
+    pub const fn from_solar(solar: Solar) -> Self {
         Self { year: byzantine_year_from_solar(solar), month: solar.month(), day: solar.day() }
     }
 
@@ -278,7 +278,7 @@ impl Byzantine {
         self.day
     }
 
-    pub fn solar_year(&self) -> i32 {
+    pub const fn solar_year(&self) -> i32 {
         if self.month >= 9 { start_solar_year(self.year) } else { start_solar_year(self.year) + 1 }
     }
 
@@ -351,7 +351,7 @@ impl Byzantine {
 
 impl CalendarDay for Byzantine {
     fn solar(&self) -> Solar {
-        Byzantine::solar(self)
+        Self::solar(self)
     }
 }
 

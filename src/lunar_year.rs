@@ -117,11 +117,7 @@ impl LunarYear {
         let mut months_idx = [0_i64; 15];
 
         let current_year = self.year;
-        let jd = (f64::from(current_year - 2000) * 365.2422 + 180.0).floor();
-        let mut w = ((jd - 355.0 + 183.0) / 365.2422).floor().mul_add(365.2422, 355.0);
-        if shou_xing::calc_qi(w) > jd {
-            w -= 365.2422;
-        }
+        let w = shou_xing::winter_solstice_estimate(current_year);
         for (i, item) in jq.iter_mut().enumerate().take(26) {
             *item = shou_xing::calc_qi(15.2184f64.mul_add(i as f64, w));
         }
@@ -226,16 +222,16 @@ impl LunarYear {
     pub const fn zhi_index(&self) -> i64 {
         self.zhi_index
     }
-    pub fn gan(&self) -> &'static str {
+    pub const fn gan(&self) -> &'static str {
         lunar_util::tables::GAN[(self.gan_index + 1) as usize]
     }
-    pub fn heaven_stem(&self) -> HeavenStem {
+    pub const fn heaven_stem(&self) -> HeavenStem {
         HeavenStem::from_index(self.gan_index as usize)
     }
-    pub fn zhi(&self) -> &'static str {
+    pub const fn zhi(&self) -> &'static str {
         lunar_util::tables::ZHI[(self.zhi_index + 1) as usize]
     }
-    pub fn earth_branch(&self) -> EarthBranch {
+    pub const fn earth_branch(&self) -> EarthBranch {
         EarthBranch::from_index(self.zhi_index as usize)
     }
     pub fn gan_zhi(&self) -> String {
@@ -329,7 +325,7 @@ impl LunarYear {
     pub fn yun_cycle(&self) -> YunCycle {
         YunCycle::new(self.yun())
     }
-    pub fn get_twenty(&self) -> crate::Twenty {
+    pub const fn get_twenty(&self) -> crate::Twenty {
         let index = (self.year - 1864).div_euclid(20).rem_euclid(9) as usize;
         crate::Twenty::from_index(index)
     }
@@ -351,40 +347,40 @@ impl LunarYear {
         self.nine_star()
     }
 
-    pub fn position_xi(&self) -> &'static str {
+    pub const fn position_xi(&self) -> &'static str {
         lunar_util::tables::POSITION_XI[(self.gan_index + 1) as usize]
     }
-    pub fn position_xi_direction(&self) -> Direction {
+    pub const fn position_xi_direction(&self) -> Direction {
         Direction::new(self.position_xi())
     }
     pub fn position_xi_desc(&self) -> &'static str {
         lunar_util::position_desc(self.position_xi())
     }
-    pub fn position_yang_gui(&self) -> &'static str {
+    pub const fn position_yang_gui(&self) -> &'static str {
         lunar_util::tables::POSITION_YANG_GUI[(self.gan_index + 1) as usize]
     }
-    pub fn position_yang_gui_direction(&self) -> Direction {
+    pub const fn position_yang_gui_direction(&self) -> Direction {
         Direction::new(self.position_yang_gui())
     }
     pub fn position_yang_gui_desc(&self) -> &'static str {
         lunar_util::position_desc(self.position_yang_gui())
     }
-    pub fn position_yin_gui(&self) -> &'static str {
+    pub const fn position_yin_gui(&self) -> &'static str {
         lunar_util::tables::POSITION_YIN_GUI[(self.gan_index + 1) as usize]
     }
-    pub fn position_yin_gui_direction(&self) -> Direction {
+    pub const fn position_yin_gui_direction(&self) -> Direction {
         Direction::new(self.position_yin_gui())
     }
     pub fn position_yin_gui_desc(&self) -> &'static str {
         lunar_util::position_desc(self.position_yin_gui())
     }
-    pub fn position_fu(&self) -> &'static str {
+    pub const fn position_fu(&self) -> &'static str {
         self.position_fu_by_sect(2)
     }
-    pub fn position_fu_direction(&self) -> Direction {
+    pub const fn position_fu_direction(&self) -> Direction {
         Direction::new(self.position_fu())
     }
-    pub fn position_fu_by_sect(&self, sect: u8) -> &'static str {
+    pub const fn position_fu_by_sect(&self, sect: u8) -> &'static str {
         let offset = (self.gan_index + 1) as usize;
         if sect == 1 { lunar_util::tables::POSITION_FU[offset] } else { lunar_util::tables::POSITION_FU_2[offset] }
     }
@@ -394,16 +390,16 @@ impl LunarYear {
     pub fn position_fu_desc_by_sect(&self, sect: u8) -> &'static str {
         lunar_util::position_desc(self.position_fu_by_sect(sect))
     }
-    pub fn position_cai(&self) -> &'static str {
+    pub const fn position_cai(&self) -> &'static str {
         lunar_util::tables::POSITION_CAI[(self.gan_index + 1) as usize]
     }
-    pub fn position_cai_direction(&self) -> Direction {
+    pub const fn position_cai_direction(&self) -> Direction {
         Direction::new(self.position_cai())
     }
     pub fn position_cai_desc(&self) -> &'static str {
         lunar_util::position_desc(self.position_cai())
     }
-    pub fn position_tai_sui(&self) -> &'static str {
+    pub const fn position_tai_sui(&self) -> &'static str {
         lunar_util::tables::POSITION_TAI_SUI_YEAR[self.zhi_index as usize]
     }
     pub fn tai_sui_position(&self) -> TaiSuiPosition {
@@ -554,10 +550,10 @@ impl LunarYear {
 
 impl CalendarSpan for LunarYear {
     fn first_solar_day(&self) -> Solar {
-        LunarYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        LunarYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }

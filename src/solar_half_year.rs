@@ -42,7 +42,7 @@ impl SolarHalfYear {
         (f64::from(self.month) / f64::from(MONTH_IN_HALF_YEAR)).ceil() as i32
     }
 
-    pub fn get_solar_year(&self) -> SolarYear {
+    pub const fn get_solar_year(&self) -> SolarYear {
         SolarYear::from_year(self.year)
     }
 

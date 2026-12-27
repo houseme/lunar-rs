@@ -426,7 +426,7 @@ impl Zodiac {
         Self { name }
     }
 
-    pub fn from_index(index: usize) -> Self {
+    pub const fn from_index(index: usize) -> Self {
         Self::new(lunar_util::tables::SHENG_XIAO[index % 12 + 1])
     }
 
@@ -455,7 +455,7 @@ pub struct Constellation {
 }
 
 impl Constellation {
-    pub fn from_index(index: usize) -> Self {
+    pub const fn from_index(index: usize) -> Self {
         Self { index: index % solar_util::XINGZUO.len() }
     }
 
@@ -467,11 +467,11 @@ impl Constellation {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         solar_util::XINGZUO[self.index]
     }
 
-    pub fn next(&self, offset: isize) -> Self {
+    pub const fn next(&self, offset: isize) -> Self {
         let size = solar_util::XINGZUO.len() as isize;
         let index = (self.index as isize + offset).rem_euclid(size) as usize;
         Self::from_index(index)
@@ -494,7 +494,7 @@ impl Duty {
         Self { name }
     }
 
-    pub fn from_index(index: usize) -> Self {
+    pub const fn from_index(index: usize) -> Self {
         Self { name: lunar_util::tables::ZHI_XING[index % Self::size() + 1] }
     }
 
@@ -550,7 +550,7 @@ pub struct Phenology {
 }
 
 impl Phenology {
-    pub fn new(term: String, three_hou: &'static str, wu_hou: &'static str) -> Self {
+    pub const fn new(term: String, three_hou: &'static str, wu_hou: &'static str) -> Self {
         Self { term, three_hou, wu_hou }
     }
 
@@ -603,7 +603,7 @@ pub struct PhenologyDay {
 }
 
 impl PhenologyDay {
-    pub fn new(phenology: Phenology, day_index: i32) -> Self {
+    pub const fn new(phenology: Phenology, day_index: i32) -> Self {
         Self { phenology, day_index }
     }
 
@@ -647,7 +647,7 @@ impl PhaseDay {
         self.day_index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         self.phase.name()
     }
 }
@@ -688,7 +688,7 @@ impl MoonPhase {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         MOON_PHASE_NAMES[self.index % MOON_PHASE_NAMES.len()]
     }
 
@@ -764,7 +764,7 @@ impl MoonPhaseDay {
         self.day_index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         self.phase.name()
     }
 }
@@ -797,11 +797,11 @@ impl HeavenStem {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         lunar_util::tables::GAN[self.index + 1]
     }
 
-    pub fn element(&self) -> Element {
+    pub const fn element(&self) -> Element {
         Element::new(STEM_ELEMENTS[self.index])
     }
 
@@ -837,15 +837,15 @@ impl EarthBranch {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         lunar_util::tables::ZHI[self.index + 1]
     }
 
-    pub fn zodiac(&self) -> Zodiac {
+    pub const fn zodiac(&self) -> Zodiac {
         Zodiac::new(lunar_util::tables::SHENG_XIAO[self.index + 1])
     }
 
-    pub fn element(&self) -> Element {
+    pub const fn element(&self) -> Element {
         Element::new(BRANCH_ELEMENTS[self.index])
     }
 
@@ -878,19 +878,19 @@ impl SixtyCycle {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         lunar_util::tables::JIA_ZI[self.index]
     }
 
-    pub fn heaven_stem(&self) -> HeavenStem {
+    pub const fn heaven_stem(&self) -> HeavenStem {
         HeavenStem::from_index(self.index % 10)
     }
 
-    pub fn earth_branch(&self) -> EarthBranch {
+    pub const fn earth_branch(&self) -> EarthBranch {
         EarthBranch::from_index(self.index % 12)
     }
 
-    pub fn next(&self, offset: isize) -> Self {
+    pub const fn next(&self, offset: isize) -> Self {
         let size = lunar_util::tables::JIA_ZI.len() as isize;
         let index = (self.index as isize + offset).rem_euclid(size) as usize;
         Self::from_index(index)
@@ -923,15 +923,15 @@ macro_rules! define_sixty_cycle_pillar {
                 self.cycle
             }
 
-            pub fn name(&self) -> &'static str {
+            pub const fn name(&self) -> &'static str {
                 self.cycle.name()
             }
 
-            pub fn heaven_stem(&self) -> HeavenStem {
+            pub const fn heaven_stem(&self) -> HeavenStem {
                 self.cycle.heaven_stem()
             }
 
-            pub fn earth_branch(&self) -> EarthBranch {
+            pub const fn earth_branch(&self) -> EarthBranch {
                 self.cycle.earth_branch()
             }
 
@@ -1098,7 +1098,7 @@ pub enum TabooKind {
 }
 
 impl TabooKind {
-    pub fn from_index(index: usize) -> Self {
+    pub const fn from_index(index: usize) -> Self {
         match index % 2 {
             0 => Self::Recommend,
             _ => Self::Avoid,
@@ -1212,7 +1212,7 @@ impl PengZuHeavenStem {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         lunar_util::tables::PENGZU_GAN[self.index + 1]
     }
 }
@@ -1245,7 +1245,7 @@ impl PengZuEarthBranch {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         lunar_util::tables::PENGZU_ZHI[self.index + 1]
     }
 }
@@ -1284,7 +1284,7 @@ impl PengZu {
         PengZuEarthBranch::from_name(self.earth_branch).unwrap_or_else(|| PengZuEarthBranch::from_index(0))
     }
 
-    pub fn items(&self) -> [&'static str; 2] {
+    pub const fn items(&self) -> [&'static str; 2] {
         [self.heaven_stem, self.earth_branch]
     }
 }
@@ -1442,15 +1442,15 @@ impl Zone {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         ZONE_NAMES[self.index % ZONE_NAMES.len()]
     }
 
-    pub fn direction(&self) -> Direction {
+    pub const fn direction(&self) -> Direction {
         Direction::new(self.name())
     }
 
-    pub fn beast(&self) -> Beast {
+    pub const fn beast(&self) -> Beast {
         Beast::from_index(self.index)
     }
 }
@@ -1480,7 +1480,7 @@ impl Terrain {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         TERRAIN_NAMES[self.index % TERRAIN_NAMES.len()]
     }
 }
@@ -1510,7 +1510,7 @@ impl Land {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         LAND_NAMES[self.index % LAND_NAMES.len()]
     }
 
@@ -1544,7 +1544,7 @@ impl Week {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         solar_util::WEEK[self.index % solar_util::WEEK.len()]
     }
 }
@@ -1727,11 +1727,11 @@ pub struct Xun {
 }
 
 impl Xun {
-    pub fn new(name: &'static str, kong: &'static str) -> Self {
+    pub const fn new(name: &'static str, kong: &'static str) -> Self {
         Self { name, kong: XunKong::new(kong) }
     }
 
-    pub fn from_index(index: usize) -> Self {
+    pub const fn from_index(index: usize) -> Self {
         let index = index % lunar_util::tables::XUN.len();
         Self::new(lunar_util::tables::XUN[index], lunar_util::tables::XUN_KONG[index])
     }
@@ -1823,7 +1823,7 @@ impl FetusHeavenStem {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         FETUS_HEAVEN_STEM_NAMES[self.index % FETUS_HEAVEN_STEM_NAMES.len()]
     }
 }
@@ -1843,7 +1843,7 @@ impl FetusEarthBranch {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         FETUS_EARTH_BRANCH_NAMES[self.index % FETUS_EARTH_BRANCH_NAMES.len()]
     }
 }
@@ -1859,7 +1859,7 @@ pub struct FetusDay {
 }
 
 impl FetusDay {
-    pub fn new(cycle: SixtyCycleDay) -> Self {
+    pub const fn new(cycle: SixtyCycleDay) -> Self {
         let stem_index = cycle.heaven_stem().index() % FETUS_HEAVEN_STEM_NAMES.len();
         let branch_index = cycle.earth_branch().index() % FETUS_EARTH_BRANCH_NAMES.len();
         let position = TaiPosition::new(lunar_util::tables::POSITION_TAI_DAY[cycle.cycle().index()]);
@@ -1887,7 +1887,7 @@ impl FetusDay {
         self.position
     }
 
-    pub fn name(&self) -> &str {
+    pub const fn name(&self) -> &str {
         self.position.name()
     }
 }
@@ -1923,7 +1923,7 @@ impl FetusMonth {
         self.position
     }
 
-    pub fn name(&self) -> &str {
+    pub const fn name(&self) -> &str {
         self.position.name()
     }
 }
@@ -1953,15 +1953,15 @@ impl MinorRen {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         MINOR_REN_NAMES[self.index % MINOR_REN_NAMES.len()]
     }
 
-    pub fn luck(&self) -> GodLuck {
+    pub const fn luck(&self) -> GodLuck {
         if self.index % 2 == 0 { GodLuck::Auspicious } else { GodLuck::Inauspicious }
     }
 
-    pub fn element(&self) -> Element {
+    pub const fn element(&self) -> Element {
         Element::new(MINOR_REN_ELEMENTS[self.index % MINOR_REN_ELEMENTS.len()])
     }
 }
@@ -1991,7 +1991,7 @@ impl Nine {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         NINE_NAMES[self.index % NINE_NAMES.len()]
     }
 }
@@ -2022,7 +2022,7 @@ impl NineDay {
         self.day_index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         self.nine.name()
     }
 }
@@ -2095,7 +2095,7 @@ impl HideHeavenStem {
         Self { heaven_stem, kind }
     }
 
-    pub fn from_index(heaven_stem_index: usize, kind: HideHeavenStemType) -> Self {
+    pub const fn from_index(heaven_stem_index: usize, kind: HideHeavenStemType) -> Self {
         Self::new(HeavenStem::from_index(heaven_stem_index % 10), kind)
     }
 
@@ -2111,11 +2111,11 @@ impl HideHeavenStem {
         self.kind
     }
 
-    pub fn element(&self) -> Element {
+    pub const fn element(&self) -> Element {
         self.heaven_stem.element()
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         self.heaven_stem.name()
     }
 }
@@ -2271,7 +2271,7 @@ impl YuanCycle {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         YUAN_CYCLE_NAMES[self.index % YUAN_CYCLE_NAMES.len()]
     }
 }
@@ -2305,7 +2305,7 @@ impl YunCycle {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         YUN_CYCLE_NAMES[self.index % YUN_CYCLE_NAMES.len()]
     }
 
@@ -2339,7 +2339,7 @@ impl Dipper {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         DIPPER_NAMES[self.index % DIPPER_NAMES.len()]
     }
 }
@@ -2369,7 +2369,7 @@ impl SixStar {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         SIX_STAR_NAMES[self.index % SIX_STAR_NAMES.len()]
     }
 }
@@ -2399,7 +2399,7 @@ impl SevenStar {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         SEVEN_STAR_NAMES[self.index % SEVEN_STAR_NAMES.len()]
     }
 }
@@ -2429,7 +2429,7 @@ impl Ecliptic {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         ECLIPTIC_NAMES[self.index % ECLIPTIC_NAMES.len()]
     }
 
@@ -2463,7 +2463,7 @@ impl TwelveStar {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         TWELVE_STAR_NAMES[self.index % TWELVE_STAR_NAMES.len()]
     }
 
@@ -2497,7 +2497,7 @@ impl TenStar {
         self.index
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         TEN_STAR_NAMES[self.index % TEN_STAR_NAMES.len()]
     }
 }
@@ -2539,11 +2539,11 @@ impl KitchenGodSteed {
         self.first_day_earth_branch_index
     }
 
-    fn by_heaven_stem(&self, target_index: usize) -> &'static str {
+    const fn by_heaven_stem(&self, target_index: usize) -> &'static str {
         KITCHEN_GOD_STEED_NUMBERS[(target_index + 10 - self.first_day_heaven_stem_index) % 10]
     }
 
-    fn by_earth_branch(&self, target_index: usize) -> &'static str {
+    const fn by_earth_branch(&self, target_index: usize) -> &'static str {
         KITCHEN_GOD_STEED_NUMBERS[(target_index + 12 - self.first_day_earth_branch_index) % 12]
     }
 

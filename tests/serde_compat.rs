@@ -1,6 +1,15 @@
 #![cfg(feature = "serde")]
 
-use lunar_rs::{EventDayGroup, EventWeekGroup, FetusDay, FetusMonth, PhaseDay, PhenologyDay, Solar};
+use lunar_rs::{EventDayGroup, EventWeekGroup, FetusDay, FetusMonth, PhaseDay, PhenologyDay, RabByungYear, Solar};
+
+#[test]
+fn rab_byung_year_preserves_serialized_indices() {
+    let input = serde_json::json!({"rab_byung_index": 16, "element_index": 0, "zodiac_index": 4});
+    let year: RabByungYear = serde_json::from_value(input.clone()).unwrap();
+    assert_eq!(year, RabByungYear::from_year(2024).unwrap());
+    assert_eq!(year.year(), 2024);
+    assert_eq!(serde_json::to_value(year).unwrap(), input);
+}
 
 #[test]
 fn affected_types_implement_static_deserialize() {

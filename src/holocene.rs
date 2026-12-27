@@ -37,11 +37,11 @@ impl HoloceneYear {
         self.year - YEAR_OFFSET
     }
 
-    pub fn is_leap(&self) -> bool {
+    pub const fn is_leap(&self) -> bool {
         solar_util::is_leap_year(self.solar_year())
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         if self.is_leap() { 366 } else { 365 }
     }
 
@@ -81,7 +81,7 @@ impl HoloceneYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_holocene(&self, holocene: Holocene) -> bool {
+    pub const fn contains_holocene(&self, holocene: Holocene) -> bool {
         holocene.year() == self.year
     }
 
@@ -108,11 +108,11 @@ impl HoloceneYear {
 
 impl CalendarSpan for HoloceneYear {
     fn first_solar_day(&self) -> Solar {
-        HoloceneYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        HoloceneYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -161,7 +161,7 @@ impl HoloceneMonth {
         HoloceneYear::from_year(self.year).unwrap()
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         solar_util::days_of_month(self.solar_year(), self.month)
     }
 
@@ -194,7 +194,7 @@ impl HoloceneMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_holocene(&self, holocene: Holocene) -> bool {
+    pub const fn contains_holocene(&self, holocene: Holocene) -> bool {
         holocene.year() == self.year && holocene.month() == self.month
     }
 
@@ -221,11 +221,11 @@ impl HoloceneMonth {
 
 impl CalendarSpan for HoloceneMonth {
     fn first_solar_day(&self) -> Solar {
-        HoloceneMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        HoloceneMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -342,7 +342,7 @@ impl Holocene {
 
 impl CalendarDay for Holocene {
     fn solar(&self) -> Solar {
-        Holocene::solar(self)
+        Self::solar(self)
     }
 }
 

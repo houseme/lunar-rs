@@ -60,7 +60,7 @@ impl SolarFestival {
         self.index()
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         SOLAR_FESTIVALS[self.index].name
     }
 
@@ -76,7 +76,7 @@ impl SolarFestival {
         self.day()
     }
 
-    pub fn get_start_year(&self) -> i32 {
+    pub const fn get_start_year(&self) -> i32 {
         SOLAR_FESTIVALS[self.index].start_year
     }
 
@@ -192,7 +192,7 @@ impl LunarFestival {
         self.index()
     }
 
-    pub fn name(&self) -> &'static str {
+    pub const fn name(&self) -> &'static str {
         match LUNAR_FESTIVALS[self.index] {
             LunarFestivalRule::LunarDay { name, .. } | LunarFestivalRule::SolarTerm { name, .. } => name,
             LunarFestivalRule::NewYearEve => "除夕",

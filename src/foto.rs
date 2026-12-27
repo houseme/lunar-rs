@@ -104,11 +104,11 @@ impl FotoYear {
 
 impl CalendarSpan for FotoYear {
     fn first_solar_day(&self) -> Solar {
-        FotoYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        FotoYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -228,11 +228,11 @@ impl FotoMonth {
 
 impl CalendarSpan for FotoMonth {
     fn first_solar_day(&self) -> Solar {
-        FotoMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        FotoMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -260,16 +260,16 @@ impl FotoFestival {
         let remark = o.get(3).copied().unwrap_or("");
         Self { name, result, every_month, remark }
     }
-    pub fn name(&self) -> &str {
+    pub const fn name(&self) -> &str {
         self.name
     }
-    pub fn result(&self) -> &str {
+    pub const fn result(&self) -> &str {
         self.result
     }
     pub const fn every_month(&self) -> bool {
         self.every_month
     }
-    pub fn remark(&self) -> &str {
+    pub const fn remark(&self) -> &str {
         self.remark
     }
 
@@ -319,7 +319,7 @@ impl<'a> Foto<'a> {
     pub const fn lunar(&self) -> &Lunar {
         &self.lunar
     }
-    pub fn get_lunar(&self) -> &Lunar {
+    pub const fn get_lunar(&self) -> &Lunar {
         self.lunar()
     }
     pub const fn year(&self) -> i32 {
@@ -346,10 +346,10 @@ impl<'a> Foto<'a> {
         self.day()
     }
 
-    pub fn foto_year(&self) -> FotoYear {
+    pub const fn foto_year(&self) -> FotoYear {
         FotoYear::from_year(self.year())
     }
-    pub fn get_foto_year(&self) -> FotoYear {
+    pub const fn get_foto_year(&self) -> FotoYear {
         self.foto_year()
     }
 
@@ -377,10 +377,10 @@ impl<'a> Foto<'a> {
     pub fn get_month_in_chinese(&self) -> String {
         self.month_in_chinese()
     }
-    pub fn day_in_chinese(&self) -> &'static str {
+    pub const fn day_in_chinese(&self) -> &'static str {
         self.lunar.day_in_chinese()
     }
-    pub fn get_day_in_chinese(&self) -> &'static str {
+    pub const fn get_day_in_chinese(&self) -> &'static str {
         self.day_in_chinese()
     }
 

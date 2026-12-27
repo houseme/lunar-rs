@@ -37,11 +37,11 @@ impl AnnoLucisYear {
         self.year - YEAR_OFFSET
     }
 
-    pub fn is_leap(&self) -> bool {
+    pub const fn is_leap(&self) -> bool {
         solar_util::is_leap_year(self.solar_year())
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         if self.is_leap() { 366 } else { 365 }
     }
 
@@ -81,7 +81,7 @@ impl AnnoLucisYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_anno_lucis(&self, anno_lucis: AnnoLucis) -> bool {
+    pub const fn contains_anno_lucis(&self, anno_lucis: AnnoLucis) -> bool {
         anno_lucis.year() == self.year
     }
 
@@ -108,11 +108,11 @@ impl AnnoLucisYear {
 
 impl CalendarSpan for AnnoLucisYear {
     fn first_solar_day(&self) -> Solar {
-        AnnoLucisYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        AnnoLucisYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -161,7 +161,7 @@ impl AnnoLucisMonth {
         AnnoLucisYear::from_year(self.year).unwrap()
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         solar_util::days_of_month(self.solar_year(), self.month)
     }
 
@@ -194,7 +194,7 @@ impl AnnoLucisMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_anno_lucis(&self, anno_lucis: AnnoLucis) -> bool {
+    pub const fn contains_anno_lucis(&self, anno_lucis: AnnoLucis) -> bool {
         anno_lucis.year() == self.year && anno_lucis.month() == self.month
     }
 
@@ -221,11 +221,11 @@ impl AnnoLucisMonth {
 
 impl CalendarSpan for AnnoLucisMonth {
     fn first_solar_day(&self) -> Solar {
-        AnnoLucisMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        AnnoLucisMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -342,7 +342,7 @@ impl AnnoLucis {
 
 impl CalendarDay for AnnoLucis {
     fn solar(&self) -> Solar {
-        AnnoLucis::solar(self)
+        Self::solar(self)
     }
 }
 

@@ -103,11 +103,11 @@ impl TaoYear {
 
 impl CalendarSpan for TaoYear {
     fn first_solar_day(&self) -> Solar {
-        TaoYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        TaoYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -227,11 +227,11 @@ impl TaoMonth {
 
 impl CalendarSpan for TaoMonth {
     fn first_solar_day(&self) -> Solar {
-        TaoMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        TaoMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -250,13 +250,13 @@ pub struct TaoFestival {
 }
 
 impl TaoFestival {
-    pub(crate) fn new(name: &'static str, remark: &'static str) -> Self {
+    pub(crate) const fn new(name: &'static str, remark: &'static str) -> Self {
         Self { name, remark }
     }
-    pub fn name(&self) -> &str {
+    pub const fn name(&self) -> &str {
         self.name
     }
-    pub fn remark(&self) -> &str {
+    pub const fn remark(&self) -> &str {
         self.remark
     }
 
@@ -314,7 +314,7 @@ impl<'a> Tao<'a> {
     pub const fn lunar(&self) -> &Lunar {
         &self.lunar
     }
-    pub fn get_lunar(&self) -> &Lunar {
+    pub const fn get_lunar(&self) -> &Lunar {
         self.lunar()
     }
     pub const fn year(&self) -> i32 {
@@ -336,10 +336,10 @@ impl<'a> Tao<'a> {
         self.day()
     }
 
-    pub fn tao_year(&self) -> TaoYear {
+    pub const fn tao_year(&self) -> TaoYear {
         TaoYear::from_year(self.year())
     }
-    pub fn get_tao_year(&self) -> TaoYear {
+    pub const fn get_tao_year(&self) -> TaoYear {
         self.tao_year()
     }
 
@@ -367,10 +367,10 @@ impl<'a> Tao<'a> {
     pub fn get_month_in_chinese(&self) -> String {
         self.month_in_chinese()
     }
-    pub fn day_in_chinese(&self) -> &'static str {
+    pub const fn day_in_chinese(&self) -> &'static str {
         self.lunar.day_in_chinese()
     }
-    pub fn get_day_in_chinese(&self) -> &'static str {
+    pub const fn get_day_in_chinese(&self) -> &'static str {
         self.day_in_chinese()
     }
 

@@ -91,7 +91,7 @@ impl ArmenianYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_armenian(&self, armenian: Armenian) -> bool {
+    pub const fn contains_armenian(&self, armenian: Armenian) -> bool {
         armenian.year() == self.year
     }
 
@@ -118,11 +118,11 @@ impl ArmenianYear {
 
 impl CalendarSpan for ArmenianYear {
     fn first_solar_day(&self) -> Solar {
-        ArmenianYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        ArmenianYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -195,7 +195,7 @@ impl ArmenianMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_armenian(&self, armenian: Armenian) -> bool {
+    pub const fn contains_armenian(&self, armenian: Armenian) -> bool {
         armenian.year() == self.year && armenian.month() == self.month
     }
 
@@ -222,11 +222,11 @@ impl ArmenianMonth {
 
 impl CalendarSpan for ArmenianMonth {
     fn first_solar_day(&self) -> Solar {
-        ArmenianMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        ArmenianMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -358,7 +358,7 @@ impl Armenian {
 
 impl CalendarDay for Armenian {
     fn solar(&self) -> Solar {
-        Armenian::solar(self)
+        Self::solar(self)
     }
 }
 

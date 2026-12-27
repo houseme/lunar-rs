@@ -90,7 +90,7 @@ fn foto_events_are_exposed_through_unified_model() {
     if let Some(event) = events.first() {
         assert!(matches!(event.kind(), EventKind::FotoFestival | EventKind::FotoOtherFestival));
         assert!(matches!(event.calendar_kind(), CalendarKind::Foto));
-        assert_eq!(event.category_label().starts_with("foto_"), true);
+        assert!(event.category_label().starts_with("foto_"));
     }
     if let Some(event) = events.iter().find(|event| matches!(event.kind(), EventKind::FotoFestival)) {
         assert!(event.detail().is_some_and(|detail| detail.contains("result=")));

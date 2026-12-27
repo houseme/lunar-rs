@@ -1,10 +1,8 @@
 //! 八字（四柱）。对应 lunar-go `calendar/EightChar.go`。
 
 use crate::Gender;
-use crate::culture::{
-    SixtyCycle, SixtyCycleDay, SixtyCycleHour, SixtyCycleMonth, SixtyCycleYear, Terrain, ThreePillars,
-};
-use crate::lunar::Lunar;
+use crate::culture::{SixtyCycleDay, SixtyCycleHour, SixtyCycleMonth, SixtyCycleYear, Terrain, ThreePillars};
+use crate::lunar::{Lunar, sixty_cycle_from_indices};
 use crate::lunar_util;
 use crate::yun::{ChildLimit, ChildLimitProvider, DefaultChildLimitProvider, Yun};
 
@@ -132,31 +130,20 @@ impl<'a> EightChar<'a> {
         Terrain::from_name(self.di_shi(zhi_index)).unwrap_or_else(|| Terrain::from_index(0))
     }
 
-    fn sixty_cycle_from_indices(&self, gan_index: i64, zhi_index: i64) -> SixtyCycle {
-        let gan_index = gan_index.rem_euclid(10);
-        let zhi_index = zhi_index.rem_euclid(12);
-        for index in 0..60 {
-            let index = index as i64;
-            if index % 10 == gan_index && index % 12 == zhi_index {
-                return SixtyCycle::from_index(index as usize);
-            }
-        }
-        SixtyCycle::from_index(0)
-    }
-
     // ---- 年柱 ----
     pub fn year(&self) -> String {
         self.lunar.year_in_gan_zhi_exact()
     }
     pub fn year_pillar(&self) -> SixtyCycleYear {
-        SixtyCycleYear::new(
-            self.sixty_cycle_from_indices(self.lunar.year_gan_index_exact(), self.lunar.year_zhi_index_exact()),
-        )
+        SixtyCycleYear::new(sixty_cycle_from_indices(
+            self.lunar.year_gan_index_exact(),
+            self.lunar.year_zhi_index_exact(),
+        ))
     }
-    pub fn year_gan(&self) -> &'static str {
+    pub const fn year_gan(&self) -> &'static str {
         self.lunar.year_gan_exact()
     }
-    pub fn year_zhi(&self) -> &'static str {
+    pub const fn year_zhi(&self) -> &'static str {
         self.lunar.year_zhi_exact()
     }
     pub fn year_hide_gan(&self) -> &'static [&'static str] {
@@ -186,14 +173,15 @@ impl<'a> EightChar<'a> {
         self.lunar.month_in_gan_zhi_exact()
     }
     pub fn month_pillar(&self) -> SixtyCycleMonth {
-        SixtyCycleMonth::new(
-            self.sixty_cycle_from_indices(self.lunar.month_gan_index_exact(), self.lunar.month_zhi_index_exact()),
-        )
+        SixtyCycleMonth::new(sixty_cycle_from_indices(
+            self.lunar.month_gan_index_exact(),
+            self.lunar.month_zhi_index_exact(),
+        ))
     }
-    pub fn month_gan(&self) -> &'static str {
+    pub const fn month_gan(&self) -> &'static str {
         self.lunar.month_gan_exact()
     }
-    pub fn month_zhi(&self) -> &'static str {
+    pub const fn month_zhi(&self) -> &'static str {
         self.lunar.month_zhi_exact()
     }
     pub fn month_hide_gan(&self) -> &'static [&'static str] {
@@ -228,12 +216,12 @@ impl<'a> EightChar<'a> {
         } else {
             (self.lunar.day_gan_index_exact(), self.lunar.day_zhi_index_exact())
         };
-        SixtyCycleDay::new(self.sixty_cycle_from_indices(gan_index, zhi_index))
+        SixtyCycleDay::new(sixty_cycle_from_indices(gan_index, zhi_index))
     }
-    pub fn day_gan(&self) -> &'static str {
+    pub const fn day_gan(&self) -> &'static str {
         if self.sect == 2 { self.lunar.day_gan_exact2() } else { self.lunar.day_gan_exact() }
     }
-    pub fn day_zhi(&self) -> &'static str {
+    pub const fn day_zhi(&self) -> &'static str {
         if self.sect == 2 { self.lunar.day_zhi_exact2() } else { self.lunar.day_zhi_exact() }
     }
     pub fn day_hide_gan(&self) -> &'static [&'static str] {
@@ -263,12 +251,12 @@ impl<'a> EightChar<'a> {
         self.lunar.time_in_gan_zhi()
     }
     pub fn time_pillar(&self) -> SixtyCycleHour {
-        SixtyCycleHour::new(self.sixty_cycle_from_indices(self.lunar.time_gan_index(), self.lunar.time_zhi_index()))
+        SixtyCycleHour::new(sixty_cycle_from_indices(self.lunar.time_gan_index(), self.lunar.time_zhi_index()))
     }
-    pub fn time_gan(&self) -> &'static str {
+    pub const fn time_gan(&self) -> &'static str {
         self.lunar.time_gan()
     }
-    pub fn time_zhi(&self) -> &'static str {
+    pub const fn time_zhi(&self) -> &'static str {
         self.lunar.time_zhi()
     }
     pub fn time_hide_gan(&self) -> &'static [&'static str] {

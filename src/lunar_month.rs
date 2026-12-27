@@ -28,7 +28,7 @@ pub struct LunarMonth {
 
 impl LunarMonth {
     pub(crate) const fn new(year: i32, month: i32, day_count: i32, first_julian_day: f64, index: i32) -> Self {
-        let m = if month < 0 { -month } else { month };
+        let m = month.abs();
         Self {
             year,
             month,
@@ -80,7 +80,7 @@ impl LunarMonth {
     pub const fn first_julian_day(&self) -> f64 {
         self.first_julian_day
     }
-    pub fn get_first_julian_day(&self) -> JulianDay {
+    pub const fn get_first_julian_day(&self) -> JulianDay {
         JulianDay::from_julian_day(self.first_julian_day())
     }
     #[inline]
@@ -139,10 +139,10 @@ impl LunarMonth {
     pub fn heaven_stem(&self) -> HeavenStem {
         HeavenStem::from_index(self.gan_index() as usize)
     }
-    pub fn zhi(&self) -> &'static str {
+    pub const fn zhi(&self) -> &'static str {
         lunar_util::tables::ZHI[(self.zhi_index + 1) as usize]
     }
-    pub fn earth_branch(&self) -> EarthBranch {
+    pub const fn earth_branch(&self) -> EarthBranch {
         EarthBranch::from_index(self.zhi_index as usize)
     }
     pub fn gan_zhi(&self) -> String {
@@ -160,13 +160,13 @@ impl LunarMonth {
     pub fn nayin_info(&self) -> Nayin {
         Nayin::new(self.nayin())
     }
-    pub fn season(&self) -> &'static str {
-        lunar_util::tables::SEASON[self.month.abs() as usize]
+    pub const fn season(&self) -> &'static str {
+        lunar_util::tables::SEASON[self.month.unsigned_abs() as usize]
     }
-    pub fn season_info(&self) -> Season {
+    pub const fn season_info(&self) -> Season {
         Season::new(self.season())
     }
-    pub fn get_season(&self) -> Season {
+    pub const fn get_season(&self) -> Season {
         self.season_info()
     }
     pub fn xun(&self) -> &'static str {
@@ -283,10 +283,10 @@ impl LunarMonth {
         if self.is_leap() { None } else { FetusMonth::from_month(self.get_month() as i32) }
     }
 
-    pub fn minor_ren(&self) -> MinorRen {
+    pub const fn minor_ren(&self) -> MinorRen {
         MinorRen::from_index((self.month.abs().saturating_sub(1) as usize) % 6)
     }
-    pub fn get_minor_ren(&self) -> MinorRen {
+    pub const fn get_minor_ren(&self) -> MinorRen {
         self.minor_ren()
     }
 
@@ -360,10 +360,10 @@ impl LunarMonth {
 
 impl CalendarSpan for LunarMonth {
     fn first_solar_day(&self) -> Solar {
-        LunarMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        LunarMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }

@@ -24,7 +24,7 @@ fn bengali_year_from_solar(solar: Solar) -> i32 {
     }
 }
 
-fn start_solar_year(bengali_year: i32) -> i32 {
+const fn start_solar_year(bengali_year: i32) -> i32 {
     bengali_year + LATE_YEAR_OFFSET
 }
 
@@ -32,7 +32,7 @@ fn year_start_solar(bengali_year: i32) -> Solar {
     Solar::from_ymd(start_solar_year(bengali_year), 4, 14).unwrap()
 }
 
-fn month_lengths(bengali_year: i32) -> [i32; 12] {
+const fn month_lengths(bengali_year: i32) -> [i32; 12] {
     let next_solar_year = start_solar_year(bengali_year) + 1;
     [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, if solar_util::is_leap_year(next_solar_year) { 30 } else { 29 }, 30]
 }
@@ -106,7 +106,7 @@ impl BengaliYear {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_bengali(&self, bengali: Bengali) -> bool {
+    pub const fn contains_bengali(&self, bengali: Bengali) -> bool {
         bengali.year() == self.year
     }
 
@@ -133,11 +133,11 @@ impl BengaliYear {
 
 impl CalendarSpan for BengaliYear {
     fn first_solar_day(&self) -> Solar {
-        BengaliYear::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        BengaliYear::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -184,7 +184,7 @@ impl BengaliMonth {
         BengaliYear::from_year(self.year).unwrap()
     }
 
-    pub fn day_count(&self) -> i32 {
+    pub const fn day_count(&self) -> i32 {
         month_lengths(self.year)[(self.month - 1) as usize]
     }
 
@@ -217,7 +217,7 @@ impl BengaliMonth {
         span_contains_solar(self, solar)
     }
 
-    pub fn contains_bengali(&self, bengali: Bengali) -> bool {
+    pub const fn contains_bengali(&self, bengali: Bengali) -> bool {
         bengali.year() == self.year && bengali.month() == self.month
     }
 
@@ -244,11 +244,11 @@ impl BengaliMonth {
 
 impl CalendarSpan for BengaliMonth {
     fn first_solar_day(&self) -> Solar {
-        BengaliMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        BengaliMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
 
@@ -291,13 +291,11 @@ impl Bengali {
 
         let mut day_offset = solar.subtract(&start);
         let lengths = month_lengths(bengali_year);
-        let mut month = 1;
-        for len in lengths {
+        for (month, len) in (1..).zip(lengths) {
             if day_offset < len {
                 return Ok(Self { year: bengali_year, month, day: day_offset + 1 });
             }
             day_offset -= len;
-            month += 1;
         }
 
         Err(LunarError::Parse(format!("unsupported bengali date: {}", solar.to_ymd())))
@@ -391,7 +389,7 @@ impl Bengali {
 
 impl CalendarDay for Bengali {
     fn solar(&self) -> Solar {
-        Bengali::solar(self)
+        Self::solar(self)
     }
 }
 

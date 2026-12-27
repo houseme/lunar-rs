@@ -36,15 +36,15 @@ impl SolarMonth {
         self.month()
     }
 
-    pub fn get_solar_year(&self) -> crate::SolarYear {
+    pub const fn get_solar_year(&self) -> crate::SolarYear {
         crate::SolarYear::from_year(self.year)
     }
 
-    pub fn get_day_count(&self) -> i32 {
+    pub const fn get_day_count(&self) -> i32 {
         solar_util::days_of_month(self.year, self.month)
     }
 
-    pub fn get_index_in_year(&self) -> usize {
+    pub const fn get_index_in_year(&self) -> usize {
         (self.month - 1) as usize
     }
 
@@ -52,7 +52,7 @@ impl SolarMonth {
         self.weeks(start).len()
     }
 
-    pub fn get_season(&self) -> crate::SolarSeason {
+    pub const fn get_season(&self) -> crate::SolarSeason {
         crate::SolarSeason::from_index(self.year, self.get_index_in_year() / 3)
     }
 
@@ -136,10 +136,10 @@ impl fmt::Display for SolarMonth {
 
 impl CalendarSpan for SolarMonth {
     fn first_solar_day(&self) -> Solar {
-        SolarMonth::first_solar_day(self)
+        Self::first_solar_day(self)
     }
 
     fn last_solar_day(&self) -> Solar {
-        SolarMonth::last_solar_day(self)
+        Self::last_solar_day(self)
     }
 }
