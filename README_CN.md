@@ -7,11 +7,11 @@
 
 ## 公历与农历互转
 
-在 `Cargo.toml` 中添加候选版本。Rust 代码中的库名为 `lunar_rs`。
+在 `Cargo.toml` 中添加依赖。Rust 代码中的库名为 `lunar_rs`。
 
 ```toml
 [dependencies]
-lunar-rs = "1.0.0-rc1"
+lunar-rs = "1.0.0"
 ```
 
 2020 年 5 月 24 日是**闰四月初二**。农历月份用负数表示闰月，`-4` 是闰四月，`4` 是普通四月。
@@ -67,11 +67,11 @@ assert_eq!(events[0].name(), "冬至");
 ## 可选功能
 
 - **`i18n`** 提供中英文格式化。启用 `features = ["i18n"]` 后，可用 `solar.week_in_lang(Language::En)` 获取英文星期缩写。
-- **`serde`** 支持序列化与反序列化。crates.io 上的 `1.0.0-rc1` 启用此功能后无法编译。需要此功能时，请将上面的依赖替换为已修复的 Git 版本。
+- **`serde`** 支持序列化与反序列化。需要此功能时，请将上面的依赖替换为以下配置。
 
 ```toml
 [dependencies]
-lunar-rs = { git = "https://github.com/houseme/lunar-rs", rev = "7825c54ffd0f27ee9123d9c36ca743e1bb3a82fc", features = ["serde"] }
+lunar-rs = { version = "1.0.0", features = ["serde"] }
 ```
 
 像 `Solar` 这样拥有自身数据的类型可以从临时字符串反序列化。`EventDayGroup`、`PhaseDay` 等借用 `&'static str` 的类型要求输入数据具有 `'static` 生命周期。

@@ -7,11 +7,24 @@ and this project uses semantic versioning once releases are published.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-28
+
+First stable release of `lunar-rs`. The default build has no third-party runtime dependencies.
+
 ### Added
+
+- Bilingual quick starts and an interactive calendar playground.
 
 ### Changed
 
+- Made more calendar constructors and accessors usable in constant expressions.
+- Shared solar term calculations between `JieQi` and `LunarYear` while preserving rounding.
+
 ### Fixed
+
+- Restored builds with `serde` and all features enabled. Preserved the serialized
+  field names of `RabByungYear` and validated event tag counts during deserialization.
+- Kept holiday records and names together during concurrent schedule updates.
 
 ## [1.0.0-rc1] - 2026-07-07
 

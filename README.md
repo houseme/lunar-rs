@@ -9,11 +9,11 @@ third-party runtime dependencies**.
 
 ## Convert a date
 
-Add the release candidate to `Cargo.toml`. Import it as `lunar_rs` in Rust.
+Add the library to `Cargo.toml`. Import it as `lunar_rs` in Rust.
 
 ```toml
 [dependencies]
-lunar-rs = "1.0.0-rc1"
+lunar-rs = "1.0.0"
 ```
 
 May 24, 2020 was the second day of the **leap fourth month**. Use `-4` for the leap month and `4` for the regular fourth month.
@@ -69,11 +69,11 @@ Use `holiday_util::get_holiday` for public holidays and make-up workdays. The bu
 ## Optional features
 
 - **`i18n`** adds Chinese and English formatting. Enable it with `features = ["i18n"]` and call `solar.week_in_lang(Language::En)`.
-- **`serde`** enables serialization and deserialization. The published `1.0.0-rc1` fails to compile with this feature. Replace the dependency above with the following Git revision containing the fix.
+- **`serde`** enables serialization and deserialization. To enable it, use the following dependency in place of the one above.
 
 ```toml
 [dependencies]
-lunar-rs = { git = "https://github.com/houseme/lunar-rs", rev = "7825c54ffd0f27ee9123d9c36ca743e1bb3a82fc", features = ["serde"] }
+lunar-rs = { version = "1.0.0", features = ["serde"] }
 ```
 
 Owned values such as `Solar` can deserialize from temporary input. Types that borrow `&'static str`, including `EventDayGroup` and `PhaseDay`, require input that lives for `'static`.
