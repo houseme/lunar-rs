@@ -102,23 +102,6 @@ impl Solar {
         let mut d = (julian_day + 0.5) as i64;
         let mut f = julian_day + 0.5 - d as f64;
 
-        if d >= 2_299_161 {
-            let c = ((d as f64 - 1_867_216.25) / 36524.25) as i64;
-            d += 1 + c - c / 4;
-        }
-        d += 1524;
-        let mut year = ((d as f64 - 122.1) / 365.25) as i64;
-        let mut d2 = d - (365.25 * year as f64) as i64;
-        let mut month = (d2 as f64 / 30.601) as i64;
-        d2 -= (30.601 * month as f64) as i64;
-        let mut day = d2;
-        if month > 13 {
-            month -= 13;
-            year -= 4715;
-        } else {
-            month -= 1;
-            year -= 4716;
-        }
         f *= 24.0;
         let mut hour = f as i64;
         f -= hour as f64;
@@ -138,7 +121,25 @@ impl Solar {
         }
         if hour > 23 {
             hour -= 24;
-            day += 1;
+            d += 1;
+        }
+
+        if d >= 2_299_161 {
+            let c = ((d as f64 - 1_867_216.25) / 36524.25) as i64;
+            d += 1 + c - c / 4;
+        }
+        d += 1524;
+        let mut year = ((d as f64 - 122.1) / 365.25) as i64;
+        let mut d2 = d - (365.25 * year as f64) as i64;
+        let mut month = (d2 as f64 / 30.601) as i64;
+        d2 -= (30.601 * month as f64) as i64;
+        let day = d2;
+        if month > 13 {
+            month -= 13;
+            year -= 4715;
+        } else {
+            month -= 1;
+            year -= 4716;
         }
 
         Self::from_ymd_hms(year as i32, month as i32, day as i32, hour as i32, minute as i32, second as i32).unwrap_or(
