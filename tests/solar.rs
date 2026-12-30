@@ -21,6 +21,16 @@ fn solar_next_day_1582() {
 }
 
 #[test]
+fn julian_day_rounding_at_midnight() {
+    for (year, month, day) in [(2024, 3, 1), (2025, 1, 1), (1582, 10, 15)] {
+        let midnight = Solar::from_ymd(year, month, day).unwrap();
+        let jd = midnight.julian_day();
+        assert_eq!(Solar::from_julian_day(jd - 0.25 / 86_400.0), midnight);
+        assert_eq!(Solar::from_julian_day(jd - 0.75 / 86_400.0).to_ymd(), midnight.next_day(-1).to_ymd());
+    }
+}
+
+#[test]
 fn solar_1582_lunar() {
     assert_eq!(Solar::from_ymd(1582, 10, 4).unwrap().lunar().to_string(), "一五八二年九月十八");
     assert_eq!(Solar::from_ymd(1582, 10, 15).unwrap().lunar().to_string(), "一五八二年九月十九");
